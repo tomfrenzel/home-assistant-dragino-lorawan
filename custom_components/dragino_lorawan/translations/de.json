@@ -115,85 +115,85 @@
         "name": "Externe Sonde"
       },
       "supports_interrupt_mode": {
-        "name": "Interrupt mode firmware support"
+        "name": "Firmware unterstuetzt Interrupt-Modus"
       },
       "supports_report_on_change": {
-        "name": "Report on change firmware support"
+        "name": "Firmware unterstuetzt Meldung bei Aenderung"
       },
       "supports_people_counting": {
-        "name": "People counting firmware support"
+        "name": "Firmware unterstuetzt Personenzaehlung"
       },
       "counts_are_cumulative": {
-        "name": "Counts are cumulative"
+        "name": "Zaehlungen kumulativ"
       },
       "tdc_interval": {
-        "name": "Periodic report"
+        "name": "Periodische Meldung"
       },
       "pa8_triggered": {
-        "name": "PA8 triggered"
+        "name": "PA8 ausgeloest"
       },
       "pa4_triggered": {
-        "name": "PA4 triggered"
+        "name": "PA4 ausgeloest"
       },
       "pb15_triggered": {
-        "name": "PB15 triggered"
+        "name": "PB15 ausgeloest"
       },
       "timeout_alarm_enabled": {
-        "name": "Timeout alarm configured"
+        "name": "Zeitueberschreitungsalarm konfiguriert"
       },
       "supports_extended_payload": {
-        "name": "Supports extended payload"
+        "name": "Unterstuetzt erweiterte Nutzdaten"
       },
       "supports_edc": {
-        "name": "EDC firmware support"
+        "name": "Firmware unterstuetzt EDC"
       },
       "external_input": {
-        "name": "External input"
+        "name": "Externer Eingang"
       },
       "external_interrupt": {
-        "name": "External interrupt"
+        "name": "Externer Interrupt"
       },
       "external_sensor_disconnected": {
-        "name": "External sensor disconnected"
+        "name": "Externer Sensor getrennt"
       },
       "time_sync_succeeded": {
-        "name": "Time synchronization succeeded"
+        "name": "Zeitsynchronisierung erfolgreich"
       },
       "time_sync_requested": {
-        "name": "Time synchronization requested"
+        "name": "Zeitsynchronisierung angefordert"
       },
       "supports_external_modes": {
-        "name": "Supports external modes"
+        "name": "Unterstuetzt externe Modi"
       },
       "supports_extended_external_modes": {
-        "name": "Supports extended external modes"
+        "name": "Unterstuetzt erweiterte externe Modi"
       },
       "time_sync_ok": {
-        "name": "Time synchronization flag"
+        "name": "Zeitsynchronisierungs-Flag"
       },
       "supports_alarm_configuration": {
-        "name": "Supports alarm configuration"
+        "name": "Unterstuetzt Alarmkonfiguration"
       },
       "supports_additional_probe_ids": {
-        "name": "Supports additional probe identifiers"
+        "name": "Unterstuetzt weitere Fuehlerkennungen"
       },
       "sensor_flag": {
-        "name": "Sensor detected flag"
+        "name": "Sensor-erkannt-Flag"
       },
       "supports_raw_mode": {
-        "name": "Supports raw mode"
+        "name": "Unterstuetzt Rohdatenmodus"
       },
       "first_after_join": {
-        "name": "First after join"
+        "name": "Erste Meldung nach Join"
       },
       "supports_long_latch": {
-        "name": "Supports long output latch"
+        "name": "Unterstuetzt lange Ausgangshaltezeit"
       },
       "supports_saved_outputs": {
-        "name": "Supports saved outputs"
+        "name": "Unterstuetzt gespeicherte Ausgaenge"
       },
       "timeout_alarm_monitored_open": {
-        "name": "Timeout monitors open contact"
+        "name": "Zeitueberschreitung ueberwacht offenen Kontakt"
       }
     },
     "sensor": {
@@ -218,7 +218,7 @@
           "cpl01": "Einzelner Kontakt",
           "cpl03": "Drei Impulsz\u00e4hler",
           "interrupt": "Drei Kontakteing\u00e4nge",
-          "people": "Directional people counters"
+          "people": "Richtungsabhaengige Personenzaehler"
         }
       },
       "firmware_version": {
@@ -285,124 +285,124 @@
         "name": "Signal-Rausch-Verh\u00e4ltnis"
       },
       "pa8_to_pa4_count": {
-        "name": "PA8 to PA4 count"
+        "name": "Zaehlung PA8 nach PA4"
       },
       "pa4_to_pa8_count": {
-        "name": "PA4 to PA8 count"
+        "name": "Zaehlung PA4 nach PA8"
       },
       "device_time_seconds": {
-        "name": "Device time seconds"
+        "name": "Geraetezeit in Sekunden"
       },
       "calculate_flag": {
-        "name": "Calculation flag"
+        "name": "Berechnungs-Flag"
       },
       "trigger1_mode": {
-        "name": "Trigger 1 mode"
+        "name": "Ausloesemodus 1"
       },
       "roc_flags": {
-        "name": "Report on change flags"
+        "name": "Flags fuer Meldung bei Aenderung"
       },
       "roc_byte": {
-        "name": "Report on change byte"
+        "name": "Byte fuer Meldung bei Aenderung"
       },
       "interrupt_reserved_hex": {
-        "name": "Interrupt reserved bytes"
+        "name": "Reservierte Interrupt-Bytes"
       },
       "sensor_model": {
-        "name": "Sensor model identifier"
+        "name": "Sensormodellkennung"
       },
       "frequency_band": {
-        "name": "Frequency band identifier"
+        "name": "Frequenzbandkennung"
       },
       "sub_band": {
-        "name": "Sub-band identifier"
+        "name": "Teilbandkennung"
       },
       "pa8_trigger_selector": {
-        "name": "PA8 trigger selector"
+        "name": "PA8-Ausloeserauswahl"
       },
       "pa4_trigger_selector": {
-        "name": "PA4 trigger selector"
+        "name": "PA4-Ausloeserauswahl"
       },
       "pb15_trigger_selector": {
-        "name": "PB15 trigger selector"
+        "name": "PB15-Ausloeserauswahl"
       },
       "work_mode": {
-        "name": "Work mode"
+        "name": "Betriebsmodus"
       },
       "edc_count_mode": {
-        "name": "EDC count selector"
+        "name": "EDC-Zaehlauswahl"
       },
       "edc_count": {
-        "name": "EDC count"
+        "name": "EDC-Zaehlung"
       },
       "external_sensor_type": {
-        "name": "External sensor type"
+        "name": "Externer Sensortyp"
       },
       "external_sensor_raw": {
-        "name": "External sensor raw value"
+        "name": "Rohwert externer Sensor"
       },
       "external_sensor_id": {
-        "name": "External sensor ID"
+        "name": "ID externer Sensor"
       },
       "reported_battery_status": {
-        "name": "Reported battery status"
+        "name": "Gemeldeter Batteriestatus"
       },
       "reported_external_sensor_mode": {
-        "name": "Reported external sensor mode"
+        "name": "Gemeldeter externer Sensormodus"
       },
       "external_status_flags": {
-        "name": "External status flags"
+        "name": "Externe Status-Flags"
       },
       "ds18b20_sensor_id": {
-        "name": "DS18B20 sensor identifier"
+        "name": "DS18B20-Sensorkennung"
       },
       "sht31_sensor_id": {
-        "name": "SHT31 sensor identifier"
+        "name": "SHT31-Sensorkennung"
       },
       "tmp117_sensor_id": {
-        "name": "TMP117 sensor identifier"
+        "name": "TMP117-Sensorkennung"
       },
       "alarm_mode": {
-        "name": "Alarm mode"
+        "name": "Alarmmodus"
       },
       "alarm_sample_interval_seconds": {
-        "name": "Alarm sample interval"
+        "name": "Alarm-Abtastintervall"
       },
       "alarm_low_temperature": {
-        "name": "Alarm low temperature"
+        "name": "Alarm untere Temperatur"
       },
       "alarm_high_temperature": {
-        "name": "Alarm high temperature"
+        "name": "Alarm obere Temperatur"
       },
       "alarm_fluctuation_degrees": {
-        "name": "Alarm fluctuation"
+        "name": "Alarm Temperaturschwankung"
       },
       "reported_work_mode": {
-        "name": "Reported work mode"
+        "name": "Gemeldeter Betriebsmodus"
       },
       "interrupt_flags": {
-        "name": "Interrupt flags"
+        "name": "Interrupt-Flags"
       },
       "soil_dielectric_constant": {
-        "name": "Soil dielectric constant"
+        "name": "Dielektrizitaetskonstante des Bodens"
       },
       "raw_soil_moisture": {
-        "name": "Raw soil moisture"
+        "name": "Roh-Bodenfeuchte"
       },
       "raw_soil_conductivity": {
-        "name": "Raw soil conductivity"
+        "name": "Roh-Bodenleitfaehigkeit"
       },
       "analog_trigger_enabled_flags": {
-        "name": "Analog trigger enabled flags"
+        "name": "Flags aktivierter Analogausloeser"
       },
       "analog_trigger_occurrence_flags": {
-        "name": "Analog trigger occurrence flags"
+        "name": "Flags ausgeloester Analogausloeser"
       },
       "digital_trigger_enabled_flags": {
-        "name": "Digital trigger enabled flags"
+        "name": "Flags aktivierter Digitalausloeser"
       },
       "digital_trigger_occurrence_flags": {
-        "name": "Digital trigger occurrence flags"
+        "name": "Flags ausgeloester Digitalausloeser"
       }
     },
     "switch": {
@@ -413,31 +413,31 @@
         "name": "Relais {channel}"
       },
       "event_reporting": {
-        "name": "Event reporting"
+        "name": "Ereignismeldung"
       },
       "timeout_alarm_monitored_open": {
-        "name": "Timeout monitors open contact"
+        "name": "Zeitueberschreitung ueberwacht offenen Kontakt"
       },
       "cumulative_counting": {
-        "name": "Cumulative counting"
+        "name": "Kumulative Zaehlung"
       },
       "time_sync": {
-        "name": "Time synchronization"
+        "name": "Zeitsynchronisierung"
       },
       "confirmed_uplinks": {
-        "name": "Confirmed uplinks"
+        "name": "Bestaetigte Uplinks"
       },
       "probe_id_reporting": {
-        "name": "DS18B20 identifier reporting"
+        "name": "DS18B20-Kennung melden"
       },
       "sht31_id_reporting": {
-        "name": "SHT31 identifier reporting"
+        "name": "SHT31-Kennung melden"
       },
       "tmp117_id_reporting": {
-        "name": "TMP117 identifier reporting"
+        "name": "TMP117-Kennung melden"
       },
       "trigger_mode": {
-        "name": "Supplemental trigger mode"
+        "name": "Zusaetzlicher Ausloesemodus"
       }
     },
     "button": {
@@ -448,22 +448,22 @@
         "name": "Zur\u00fccksetzen anfordern"
       },
       "request_configuration": {
-        "name": "Request configuration"
+        "name": "Konfiguration anfordern"
       },
       "clear_counts": {
-        "name": "Clear all counters"
+        "name": "Alle Zaehler loeschen"
       },
       "request_external_sensor_id": {
-        "name": "Request external sensor ID"
+        "name": "ID externer Sensor anfordern"
       },
       "request_alarm_configuration": {
-        "name": "Request alarm configuration"
+        "name": "Alarmkonfiguration anfordern"
       },
       "request_live_data": {
-        "name": "Request live data"
+        "name": "Live-Daten anfordern"
       },
       "request_trigger_settings": {
-        "name": "Request trigger settings"
+        "name": "Ausloeseeinstellungen anfordern"
       }
     },
     "event": {
@@ -483,72 +483,72 @@
         "name": "Meldeintervall"
       },
       "power_output_duration": {
-        "name": "5 V output duration"
+        "name": "Dauer 5-V-Ausgang"
       },
       "random_time_offset": {
-        "name": "Random time offset"
+        "name": "Zufaelliger Zeitversatz"
       },
       "timeout_alarm_seconds": {
-        "name": "Timeout alarm duration"
+        "name": "Dauer Zeitueberschreitungsalarm"
       },
       "timeout_alarm_repeat_interval": {
-        "name": "Timeout alarm repeat interval"
+        "name": "Wiederholintervall Zeitueberschreitungsalarm"
       },
       "set_calculate_flag": {
-        "name": "Calculation flag"
+        "name": "Berechnungs-Flag"
       },
       "set_pa8_count": {
-        "name": "PA8 or single contact counter value"
+        "name": "Zaehlerwert PA8 oder Einzelkontakt"
       },
       "set_pa4_count": {
-        "name": "PA4 counter value"
+        "name": "Zaehlerwert PA4"
       },
       "set_pb15_count": {
-        "name": "PB15 counter value"
+        "name": "Zaehlerwert PB15"
       },
       "open_timeout_alarm": {
-        "name": "Open door timeout alarm"
+        "name": "Alarm bei zu lange offener Tuer"
       },
       "set_adc_mode_power_duration": {
-        "name": "Set ADC mode power duration"
+        "name": "Versorgungsdauer im ADC-Modus setzen"
       },
       "set_external_count": {
-        "name": "Set external count"
+        "name": "Externen Zaehler setzen"
       },
       "trigger_interval": {
-        "name": "Trigger interval"
+        "name": "Ausloeseintervall"
       },
       "save_interval": {
-        "name": "Flash save interval"
+        "name": "Flash-Speicherintervall"
       },
       "set_digital_count_1": {
-        "name": "Set digital count 1"
+        "name": "Digitalzaehler 1 setzen"
       },
       "set_digital_count_2": {
-        "name": "Set digital count 2"
+        "name": "Digitalzaehler 2 setzen"
       },
       "set_voltage_count": {
-        "name": "Set voltage count"
+        "name": "Spannungszaehler setzen"
       },
       "set_voltage_count_threshold_above": {
-        "name": "Set voltage count threshold above"
+        "name": "Spannungszaehler-Schwelle oberhalb setzen"
       },
       "set_voltage_count_threshold_below": {
-        "name": "Set voltage count threshold below"
+        "name": "Spannungszaehler-Schwelle unterhalb setzen"
       }
     },
     "select": {
       "input_mode": {
-        "name": "Input mode"
+        "name": "Eingangsmodus"
       },
       "external_sensor_mode": {
-        "name": "External sensor mode"
+        "name": "Externer Sensormodus"
       },
       "work_mode": {
-        "name": "Work mode"
+        "name": "Betriebsmodus"
       },
       "digital_triggers": {
-        "name": "Digital trigger inputs"
+        "name": "Digitale Ausloeseeingaenge"
       }
     }
   },
