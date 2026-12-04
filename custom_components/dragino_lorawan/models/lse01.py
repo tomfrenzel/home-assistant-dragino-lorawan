@@ -11,9 +11,11 @@ from ..model_entities import (
     SelectSpec,
     SensorSpec,
     SwitchSpec,
+    observed_mode_in,
 )
 
 DEVICE_TYPE = LSE01
+_RAW_MODE = observed_mode_in(lambda device: device.work_mode, "raw")
 SPECS: tuple[
     SensorSpec[LSE01]
     | BinarySpec[LSE01]
@@ -56,6 +58,7 @@ SPECS: tuple[
         name="Soil dielectric constant",
         state_class=SensorStateClass.MEASUREMENT,
         value=lambda device: device.soil_dielectric_constant,
+        supported=_RAW_MODE,
     ),
     SensorSpec(
         key="raw_soil_moisture",
@@ -64,6 +67,7 @@ SPECS: tuple[
         entity_category=EntityCategory.DIAGNOSTIC,
         state_class=SensorStateClass.MEASUREMENT,
         value=lambda device: device.raw_soil_moisture,
+        supported=_RAW_MODE,
     ),
     SensorSpec(
         key="raw_soil_conductivity",
@@ -72,6 +76,7 @@ SPECS: tuple[
         entity_category=EntityCategory.DIAGNOSTIC,
         state_class=SensorStateClass.MEASUREMENT,
         value=lambda device: device.raw_soil_conductivity,
+        supported=_RAW_MODE,
     ),
     NumberSpec(
         key="reporting_interval",

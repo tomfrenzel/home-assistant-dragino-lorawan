@@ -8,7 +8,7 @@ See the [library protocol contract](https://github.com/tomfrenzel/dragino-lorawa
 
 | Library property | Home Assistant mapping and semantics |
 | --- | --- |
-| `soil_moisture`, `soil_temperature`, `soil_conductivity` | Existing calibrated-mode sensors, percent/Celsius/µS/cm. Accepted raw-mode reports clear these values. |
+| `soil_moisture`, `soil_temperature`, `soil_conductivity` | Existing calibrated-mode sensors, percent/Celsius/µS/cm. Accepted raw-mode reports clear these values; they are unavailable while raw mode is observed. |
 | `external_temperature`, `battery_voltage` | Existing Celsius/volt sensors, valid in both modes. Voltage is not a battery percentage. |
 | `interrupt`, `interrupt_at` | Existing interrupt event; packet occurrence, not electrical state or interrupt configuration. |
 | `work_mode` | Diagnostic `reported_work_mode` sensor remains visible even if mode writing is unavailable; configuration `work_mode` select uses the same authoritative live readback. Values are `calibrated` (MOD0) or `raw` (MOD1). |
@@ -19,7 +19,8 @@ See the [library protocol contract](https://github.com/tomfrenzel/dragino-lorawa
 | `raw_soil_moisture` | Diagnostic raw-mode AD measurement, no percentage conversion or unit invented. |
 | `raw_soil_conductivity` | Diagnostic raw-mode measurement, no µS/cm conversion invented. |
 
-Accepted calibrated-mode reports clear raw-only readings. Historical frames do
+Accepted calibrated-mode reports clear raw-only readings, which are then
+unavailable; with no observed mode they remain unknown. Historical frames do
 not update live state. Inherited RSSI/SNR and LoRaWAN status diagnostics use shared
 integration entities. Lifecycle, descriptor, raw dictionaries and transport
 callbacks are library infrastructure, not additional model controls.

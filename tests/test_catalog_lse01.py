@@ -110,7 +110,10 @@ async def test_raw_readings_and_mode_guard(
         hass.states.get(catalog_id("sensor", "reported_work_mode")).state
         == "calibrated"
     )
-    assert hass.states.get(catalog_id("sensor", "raw_soil_moisture")).state == "unknown"
+    assert (
+        hass.states.get(catalog_id("sensor", "raw_soil_moisture")).state
+        == "unavailable"
+    )
     # No status layout exists; inject trusted firmware only to exercise the gate.
     device.metadata["firmware_version"] = "1.2.0"
     coordinator.async_set_updated_data(device)
@@ -158,7 +161,7 @@ async def test_raw_readings_and_mode_guard(
     assert hass.states.get(catalog_id("sensor", "raw_soil_conductivity")).state == "200"
     assert hass.states.get(catalog_id("sensor", "interrupt_flags")).state == "1"
     assert hass.states.get(catalog_id("binary_sensor", "sensor_flag")).state == "on"
-    assert hass.states.get("sensor.garden_soil_moisture").state == "unknown"
+    assert hass.states.get("sensor.garden_soil_moisture").state == "unavailable"
     await hass.services.async_call(
         "select",
         "select_option",
@@ -167,7 +170,10 @@ async def test_raw_readings_and_mode_guard(
     )
     await emit("0d1300d508f707a1004e00", 3)
     assert hass.states.get(catalog_id("select", "work_mode")).state == "calibrated"
-    assert hass.states.get(catalog_id("sensor", "raw_soil_moisture")).state == "unknown"
+    assert (
+        hass.states.get(catalog_id("sensor", "raw_soil_moisture")).state
+        == "unavailable"
+    )
     assert hass.states.get(catalog_id("binary_sensor", "sensor_flag")).state == "off"
 
 

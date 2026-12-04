@@ -489,6 +489,7 @@ LSE01_SENSORS: tuple[ModelSensorDescription[LSE01], ...] = (
         native_unit_of_measurement=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda device: device.soil_moisture,
+        supported_fn=lambda device: device.work_mode in (None, "calibrated"),
     ),
     ModelSensorDescription(
         key="soil_temperature",
@@ -497,6 +498,7 @@ LSE01_SENSORS: tuple[ModelSensorDescription[LSE01], ...] = (
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda device: device.soil_temperature,
+        supported_fn=lambda device: device.work_mode in (None, "calibrated"),
     ),
     ModelSensorDescription(
         key="soil_conductivity",
@@ -505,6 +507,7 @@ LSE01_SENSORS: tuple[ModelSensorDescription[LSE01], ...] = (
         native_unit_of_measurement=UnitOfConductivity.MICROSIEMENS_PER_CM,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda device: device.soil_conductivity,
+        supported_fn=lambda device: device.work_mode in (None, "calibrated"),
     ),
     ModelSensorDescription(
         key="external_temperature",
