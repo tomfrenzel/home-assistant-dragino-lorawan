@@ -18,14 +18,7 @@ from lorawan_connection.mock import MockConnection
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
-ENABLED_DIAGNOSTICS = {
-    "battery",
-    "work_mode",
-    "reported_work_mode",
-    "reported_external_sensor_mode",
-    "external_sensor_type",
-    "firmware_version",
-}
+ENABLED_DIAGNOSTICS = {"battery", "work_mode", "reported_work_mode", "firmware_version"}
 # Models whose work mode is the reported external sensor mode or type.
 MODE_DIAGNOSTICS = {
     LHT65: "reported_external_sensor_mode",
@@ -74,11 +67,12 @@ async def test_only_essential_diagnostics_enabled(
         and entry.domain != "button"
         and entry.disabled_by is None
     }
-    assert enabled <= ENABLED_DIAGNOSTICS
-    for model, key in MODE_DIAGNOSTICS.items():
-        if model.identifiers.get(descriptor.stack) == (
-            descriptor.brand_id,
-            descriptor.model_id,
-        ):
-            assert key in enabled
+    mode_keys = {
+        key
+        for model, key in MODE_DIAGNOSTICS.items()
+        if model.identifiers.get(descriptor.stack)
+        == (descriptor.brand_id, descriptor.model_id)
+    }
+    assert mode_keys <= enabled
+    assert enabled <= ENABLED_DIAGNOSTICS | mode_keys
     await hass.config_entries.async_unload(config_entry.entry_id)
