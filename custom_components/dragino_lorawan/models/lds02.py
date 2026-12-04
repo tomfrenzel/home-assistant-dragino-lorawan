@@ -21,6 +21,7 @@ SPECS = (
         translation_key="edc_count_mode",
         value=lambda d: d.edc_count_mode,
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     SensorSpec[LDS02](
         key="edc_count",
@@ -34,6 +35,7 @@ SPECS = (
         translation_key="supports_edc",
         value=lambda d: d.supports_edc,
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     NumberSpec[LDS02](
         key="reporting_interval",
