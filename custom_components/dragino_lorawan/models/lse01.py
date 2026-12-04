@@ -1,7 +1,14 @@
 """LSE01 raw measurements, capabilities and firmware-gated mode control."""
 
-from homeassistant.components.sensor import SensorStateClass
-from homeassistant.const import EntityCategory, UnitOfTime
+from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
+from homeassistant.const import (
+    PERCENTAGE,
+    EntityCategory,
+    UnitOfConductivity,
+    UnitOfElectricPotential,
+    UnitOfTemperature,
+    UnitOfTime,
+)
 
 from dragino_lorawan import LSE01
 
@@ -15,6 +22,7 @@ from ..model_entities import (
 )
 
 DEVICE_TYPE = LSE01
+_CALIBRATED_MODE = observed_mode_in(lambda device: device.work_mode, "calibrated")
 _RAW_MODE = observed_mode_in(lambda device: device.work_mode, "raw")
 SPECS: tuple[
     SensorSpec[LSE01]
@@ -24,6 +32,56 @@ SPECS: tuple[
     | SelectSpec[LSE01],
     ...,
 ] = (
+    SensorSpec(
+        key="soil_moisture",
+        translation_key="soil_moisture",
+        name="Soil moisture",
+        device_class=SensorDeviceClass.MOISTURE,
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        value=lambda device: device.soil_moisture,
+        supported=_CALIBRATED_MODE,
+    ),
+    SensorSpec(
+        key="soil_temperature",
+        translation_key="soil_temperature",
+        name="Soil temperature",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        value=lambda device: device.soil_temperature,
+        supported=_CALIBRATED_MODE,
+    ),
+    SensorSpec(
+        key="soil_conductivity",
+        translation_key="soil_conductivity",
+        name="Soil conductivity",
+        device_class=SensorDeviceClass.CONDUCTIVITY,
+        native_unit_of_measurement=UnitOfConductivity.MICROSIEMENS_PER_CM,
+        state_class=SensorStateClass.MEASUREMENT,
+        value=lambda device: device.soil_conductivity,
+        supported=_CALIBRATED_MODE,
+    ),
+    SensorSpec(
+        key="external_temperature",
+        translation_key="external_temperature",
+        name="External temperature",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+        value=lambda device: device.external_temperature,
+    ),
+    SensorSpec(
+        key="battery_voltage",
+        translation_key="battery_voltage",
+        name="Battery voltage",
+        device_class=SensorDeviceClass.VOLTAGE,
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value=lambda device: device.battery_voltage,
+    ),
     SensorSpec(
         key="reported_work_mode",
         translation_key="reported_work_mode",

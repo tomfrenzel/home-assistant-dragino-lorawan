@@ -17,7 +17,6 @@ from homeassistant.const import (
     SIGNAL_STRENGTH_DECIBELS,
     SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
     EntityCategory,
-    UnitOfConductivity,
     UnitOfElectricCurrent,
     UnitOfElectricPotential,
     UnitOfTemperature,
@@ -158,10 +157,6 @@ async def async_setup_entry(
             async_add_entities(
                 CPL03LBSensor(coordinator, description)
                 for description in CPL03LB_SENSORS
-            )
-        elif isinstance(coordinator.data, LSE01):
-            async_add_entities(
-                ModelSensor(coordinator, description) for description in LSE01_SENSORS
             )
         elif isinstance(coordinator.data, LT22222L):
             async_add_entities([LT22222FirmwareSensor(coordinator)])
@@ -393,56 +388,6 @@ LHT65N_SENSORS: tuple[ModelSensorDescription[LHT65N], ...] = (
         translation_key="firmware_version",
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda device: device.firmware_version,
-    ),
-)
-
-
-LSE01_SENSORS: tuple[ModelSensorDescription[LSE01], ...] = (
-    ModelSensorDescription(
-        key="soil_moisture",
-        translation_key="soil_moisture",
-        device_class=SensorDeviceClass.MOISTURE,
-        native_unit_of_measurement=PERCENTAGE,
-        state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda device: device.soil_moisture,
-        supported_fn=lambda device: device.work_mode in (None, "calibrated"),
-    ),
-    ModelSensorDescription(
-        key="soil_temperature",
-        translation_key="soil_temperature",
-        device_class=SensorDeviceClass.TEMPERATURE,
-        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
-        state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda device: device.soil_temperature,
-        supported_fn=lambda device: device.work_mode in (None, "calibrated"),
-    ),
-    ModelSensorDescription(
-        key="soil_conductivity",
-        translation_key="soil_conductivity",
-        device_class=SensorDeviceClass.CONDUCTIVITY,
-        native_unit_of_measurement=UnitOfConductivity.MICROSIEMENS_PER_CM,
-        state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda device: device.soil_conductivity,
-        supported_fn=lambda device: device.work_mode in (None, "calibrated"),
-    ),
-    ModelSensorDescription(
-        key="external_temperature",
-        translation_key="external_temperature",
-        device_class=SensorDeviceClass.TEMPERATURE,
-        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
-        state_class=SensorStateClass.MEASUREMENT,
-        entity_registry_enabled_default=False,
-        value_fn=lambda device: device.external_temperature,
-    ),
-    ModelSensorDescription(
-        key="battery_voltage",
-        translation_key="battery_voltage",
-        device_class=SensorDeviceClass.VOLTAGE,
-        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
-        state_class=SensorStateClass.MEASUREMENT,
-        entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False,
-        value_fn=lambda device: device.battery_voltage,
     ),
 )
 
