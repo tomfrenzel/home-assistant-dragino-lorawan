@@ -138,7 +138,6 @@ async def test_contact_entities(
 async def test_diagnostic_defaults(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,
-    model: type,
 ) -> None:
     """Keep battery enabled and optional diagnostics disabled."""
     assert await hass.config_entries.async_setup(config_entry.entry_id)
@@ -149,9 +148,7 @@ async def test_diagnostic_defaults(
     assert battery.entity_category is er.EntityCategory.DIAGNOSTIC
     voltage = registry.async_get("sensor.garden_battery_voltage")
     assert voltage.entity_category is er.EntityCategory.DIAGNOSTIC
-    assert voltage.disabled_by is (
-        None if model is LDS02 else er.RegistryEntryDisabler.INTEGRATION
-    )
+    assert voltage.disabled_by is None
     for name in ("event_count", "last_event_duration"):
         entity_id = f"sensor.garden_{name}"
         entity = registry.async_get(entity_id)

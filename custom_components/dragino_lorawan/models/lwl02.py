@@ -1,13 +1,77 @@
 """LWL02 reported mode and non-optimistic application controls."""
 
-from homeassistant.const import EntityCategory, UnitOfTime
+from homeassistant.components.binary_sensor import BinarySensorDeviceClass
+from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
+from homeassistant.const import EntityCategory, UnitOfElectricPotential, UnitOfTime
 
 from dragino_lorawan import LWL02
 
-from ..model_entities import ButtonSpec, NumberSpec, SensorSpec, SwitchSpec
+from ..model_entities import (
+    BinarySpec,
+    ButtonSpec,
+    NumberSpec,
+    SensorSpec,
+    SwitchSpec,
+    observed_mode_in,
+)
 
 DEVICE_TYPE = LWL02
+_LEAK_MODE = observed_mode_in(lambda d: d.work_mode, "leak")
+_COMBINED_MODE = observed_mode_in(lambda d: d.work_mode, "combined")
 SPECS = (
+    BinarySpec[LWL02](
+        key="moisture",
+        name="Moisture",
+        translation_key="moisture",
+        device_class=BinarySensorDeviceClass.MOISTURE,
+        value=lambda d: d.active,
+    ),
+    BinarySpec[LWL02](
+        key="contact",
+        name="Door",
+        translation_key="door",
+        device_class=BinarySensorDeviceClass.DOOR,
+        value=lambda d: d.door_open,
+        supported=_COMBINED_MODE,
+    ),
+    BinarySpec[LWL02](
+        key="alarm",
+        name="Contact alarm",
+        translation_key="contact_alarm",
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        value=lambda d: d.alarm,
+    ),
+    SensorSpec[LWL02](
+        key="battery_voltage",
+        name="Battery voltage",
+        translation_key="battery_voltage",
+        device_class=SensorDeviceClass.VOLTAGE,
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        state_class=SensorStateClass.MEASUREMENT,
+        value=lambda d: d.battery_voltage,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    SensorSpec[LWL02](
+        key="event_count",
+        name="Event count",
+        translation_key="event_count",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        value=lambda d: d.event_count,
+        supported=_LEAK_MODE,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+    SensorSpec[LWL02](
+        key="last_duration",
+        name="Last event duration",
+        translation_key="last_duration",
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.MINUTES,
+        value=lambda d: d.last_duration,
+        supported=_LEAK_MODE,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
     SensorSpec[LWL02](
         key="work_mode",
         name="Work mode",

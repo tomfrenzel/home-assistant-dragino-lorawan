@@ -20,7 +20,6 @@ from homeassistant.const import (
     UnitOfElectricCurrent,
     UnitOfElectricPotential,
     UnitOfTemperature,
-    UnitOfTime,
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceInfo
@@ -36,7 +35,6 @@ from dragino_lorawan import (
     LSE01,
     LT22222L,
     LWL02,
-    ContactDevice,
     DraginoDevice,
 )
 
@@ -148,11 +146,6 @@ async def async_setup_entry(
                     for description in LHT65N_SENSORS
                 )
 
-        elif isinstance(coordinator.data, LWL02):
-            async_add_entities(
-                ContactSensor(coordinator, description)
-                for description in CONTACT_SENSORS
-            )
         elif isinstance(coordinator.data, LT22222L):
             async_add_entities([LT22222FirmwareSensor(coordinator)])
 
@@ -385,78 +378,6 @@ LHT65N_SENSORS: tuple[ModelSensorDescription[LHT65N], ...] = (
         value_fn=lambda device: device.firmware_version,
     ),
 )
-
-
-@dataclass(frozen=True, kw_only=True)
-class ContactSensorDescription(SensorEntityDescription):
-    """Describe a door or leak measurement."""
-
-    value_fn: Callable[[ContactDevice], float | int | None]
-    modes: tuple[tuple[type, tuple[str, ...]], ...] = ()
-
-
-CONTACT_SENSORS = (
-    ContactSensorDescription(
-        key="battery_voltage",
-        entity_registry_enabled_default=False,
-        translation_key="battery_voltage",
-        entity_category=EntityCategory.DIAGNOSTIC,
-        device_class=SensorDeviceClass.VOLTAGE,
-        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
-        state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda device: device.battery_voltage,
-    ),
-    ContactSensorDescription(
-        key="event_count",
-        entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False,
-        translation_key="event_count",
-        state_class=SensorStateClass.TOTAL_INCREASING,
-        value_fn=lambda device: device.event_count,
-        modes=((LWL02, ("leak",)),),
-    ),
-    ContactSensorDescription(
-        key="last_duration",
-        entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False,
-        translation_key="last_duration",
-        device_class=SensorDeviceClass.DURATION,
-        native_unit_of_measurement=UnitOfTime.MINUTES,
-        value_fn=lambda device: device.last_duration,
-        modes=((LWL02, ("leak",)),),
-    ),
-)
-
-
-class ContactSensor(LoRaWANEntity[DraginoDevice], SensorEntity):
-    """Represent a door or leak sensor measurement."""
-
-    coordinator: DraginoCoordinator
-    entity_description: ContactSensorDescription
-
-    @property
-    @override
-    def device_info(self) -> DeviceInfo:
-        return self.coordinator.device_info
-
-    @property
-    @override
-    def available(self) -> bool:
-        device = self.device
-        if TYPE_CHECKING:
-            assert isinstance(device, ContactDevice)
-        modes = dict(self.entity_description.modes).get(type(device))
-        return super().available and (
-            modes is None or device.work_mode is None or device.work_mode in modes
-        )
-
-    @property
-    @override
-    def native_value(self) -> float | int | None:
-        device = self.device
-        if TYPE_CHECKING:
-            assert isinstance(device, ContactDevice)
-        return self.entity_description.value_fn(device)
 
 
 class DraginoBattery(LoRaWANEntity[DraginoDevice], SensorEntity):
