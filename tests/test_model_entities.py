@@ -13,6 +13,9 @@ from custom_components.dragino_lorawan.coordinator import DraginoCoordinator
 from custom_components.dragino_lorawan.model_entities import (
     ConfigurationNumber,
     NumberSpec,
+    ReportedSensor,
+    SensorSpec,
+    observed_mode_in,
 )
 
 
@@ -95,3 +98,21 @@ async def test_enqueue_deadline(control: ConfigurationNumber) -> None:
         await control.async_set_native_value(12)
     assert error.value.translation_key == "command_queue_timeout"
     assert control.extra_state_attributes["last_requested"] is None
+
+
+@pytest.mark.parametrize(("mode", "available"), [(None, True), (7, True), (1, False)])
+async def test_reading_follows_observed_mode(
+    hass: HomeAssistant, descriptor: DeviceDescriptor, mode: int | None, available: bool
+) -> None:
+    """Hide readings excluded by a known mode; an unknown mode stays unknown."""
+    device = LHT65(descriptor)
+    device.values["external_sensor_mode"] = mode
+    sensor = ReportedSensor(
+        DraginoCoordinator(hass, device),
+        SensorSpec[LHT65](
+            key="test",
+            value=lambda device: device.external_count,
+            supported=observed_mode_in(lambda device: device.external_sensor_mode, 7),
+        ),
+    )
+    assert sensor.available is available

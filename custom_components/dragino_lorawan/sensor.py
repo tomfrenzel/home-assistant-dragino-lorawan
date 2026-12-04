@@ -333,6 +333,7 @@ class ModelSensorDescription[DeviceT: DraginoDevice](SensorEntityDescription):
     """Describe a value supplied by one model."""
 
     value_fn: Callable[[DeviceT], str | float | int | None]
+    supported_fn: Callable[[DeviceT], bool] | None = None
 
 
 class ModelSensor[DeviceT: DraginoDevice](LoRaWANEntity[DeviceT], SensorEntity):
@@ -345,6 +346,12 @@ class ModelSensor[DeviceT: DraginoDevice](LoRaWANEntity[DeviceT], SensorEntity):
     @override
     def device_info(self) -> DeviceInfo:
         return self.coordinator.device_info
+
+    @property
+    @override
+    def available(self) -> bool:
+        supported = self.entity_description.supported_fn
+        return super().available and (supported is None or supported(self.device))
 
     @property
     @override

@@ -233,6 +233,7 @@ class ModelBinarySensorDescription[DeviceT: DraginoDevice](
     """Describe a state supplied by one model."""
 
     value_fn: Callable[[DeviceT], bool | None]
+    supported_fn: Callable[[DeviceT], bool] | None = None
 
 
 class ModelBinarySensor[DeviceT: DraginoDevice](
@@ -247,6 +248,12 @@ class ModelBinarySensor[DeviceT: DraginoDevice](
     @override
     def device_info(self) -> DeviceInfo:
         return self.coordinator.device_info
+
+    @property
+    @override
+    def available(self) -> bool:
+        supported = self.entity_description.supported_fn
+        return super().available and (supported is None or supported(self.device))
 
     @property
     @override

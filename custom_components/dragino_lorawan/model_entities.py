@@ -31,12 +31,24 @@ from .const import DOMAIN
 from .coordinator import DraginoCoordinator
 
 
+def observed_mode_in[T, M](
+    mode: Callable[[T], M | None], *modes: M
+) -> Callable[[T], bool]:
+    """Apply a reading unless the observed mode is known to exclude it.
+
+    An unknown mode keeps the reading available, so it stays unknown rather
+    than being hidden before the first live report.
+    """
+    return lambda device: (observed := mode(device)) is None or observed in modes
+
+
 @dataclass(frozen=True, kw_only=True)
 class SensorSpec[T: DraginoDevice](SensorEntityDescription):
     """A typed reported measurement or diagnostic."""
 
     value: Callable[[T], str | float | int | None]
     cumulative: Callable[[T], bool | None] | None = None
+    supported: Callable[[T], bool] | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -44,6 +56,7 @@ class BinarySpec[T: DraginoDevice](BinarySensorEntityDescription):
     """A typed reported boolean, preserving unknown."""
 
     value: Callable[[T], bool | None]
+    supported: Callable[[T], bool] | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -97,6 +110,14 @@ class ModelEntity[T: DraginoDevice](LoRaWANEntity[T]):
     def device_info(self) -> DeviceInfo:
         return self.coordinator.device_info
 
+    @property
+    @override
+    def available(self) -> bool:
+        supported: Callable[[T], bool] | None = getattr(
+            self.entity_description, "supported", None
+        )
+        return super().available and (supported is None or supported(self.device))
+
 
 class ReportedSensor[T: DraginoDevice](ModelEntity[T], SensorEntity):
     """Expose only a library-reported value."""
@@ -144,12 +165,6 @@ class CommandEntity[T: DraginoDevice](ModelEntity[T], RestoreEntity):
     """Bound queue waits and retain explicitly unverified local requests."""
 
     _requested: str | int | bool | None = None
-
-    @property
-    @override
-    def available(self) -> bool:
-        supported = self.entity_description.supported
-        return super().available and (supported is None or supported(self.device))
 
     @property
     @override
