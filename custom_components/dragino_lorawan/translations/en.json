@@ -1,4 +1,27 @@
 {
+  "services": {
+    "cpl03lb_set_mod2_trigger": {
+      "name": "Set CPL03-LB MOD2 trigger",
+      "description": "Set one MOD2 input edge and debounce delay together. Requires observed MOD2 and firmware 1.1.3 or newer. The device does not report the delay back.",
+      "fields": {
+        "device_id": {"name": "Device"},
+        "channel": {"name": "Input channel"},
+        "rising": {"name": "Rising edge"},
+        "delay_milliseconds": {"name": "Delay"}
+      }
+    },
+    "cpl03lb_set_report_on_change": {
+      "name": "Set CPL03-LB report-on-change",
+      "description": "Set the MOD2 report-on-change flag and all three thresholds atomically. Requires observed MOD2 and firmware 1.1.1 or newer. Thresholds are not reported back by the device.",
+      "fields": {
+        "device_id": {"name": "Device"},
+        "enabled": {"name": "Enabled"},
+        "pa8_threshold": {"name": "PA8 threshold"},
+        "pa4_threshold": {"name": "PA4 threshold"},
+        "pb15_threshold": {"name": "PB15 threshold"}
+      }
+    }
+  },
   "config": {
     "abort": {
       "already_configured": "Dragino is already configured",

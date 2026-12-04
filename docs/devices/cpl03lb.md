@@ -57,8 +57,8 @@ to Home Assistant; an observed old mode does not bypass a pending transition.
 | `async_set_count(channel, count)` | `set_pa8_count`, `set_pa4_count`, `set_pb15_count` numbers, 0..16777215; fixed channels 1/2/3, respectively. Channel 1 reads the single contact count in MOD1 and PA8 in MOD2; channels 2/3 require MOD2 |
 | `async_clear_counts()` | Explicit `clear_counts` button, MOD1/MOD2 only; no automatic reset |
 | `async_set_time_sync(enabled)` | Write-only `time_sync` switch; no inference from the device clock |
-| `async_set_mod2_trigger(channel, rising, delay_milliseconds)` | No entity: a channel alone does not solve unreported edge/delay companions. Independent widgets would fabricate settings or overwrite an unconfirmed request; requires explicit multiargument UI orchestration with library mode/firmware guards |
-| `async_set_report_on_change(enabled, pa8_threshold, pa4_threshold, pb15_threshold)` | No entity: all three thresholds are write-only and raw ROC flags have disputed polarity. No defaults or inferred settings are safe; requires explicit atomic multiargument UI orchestration |
+| `async_set_mod2_trigger(channel, rising, delay_milliseconds)` | `dragino_lorawan.cpl03lb_set_mod2_trigger` action supplies channel, edge and debounce delay together; observed MOD2 and firmware >=1.1.3 required. Edge/delay are not reported back |
+| `async_set_report_on_change(enabled, pa8_threshold, pa4_threshold, pb15_threshold)` | `dragino_lorawan.cpl03lb_set_report_on_change` action supplies enable state and all three thresholds atomically; observed MOD2 and firmware >=1.1.1 required. Thresholds remain write-only and raw ROC flags retain disputed polarity |
 | Inherited `async_send_downlink(...)` and lifecycle/listener methods | Infrastructure only, no arbitrary-command entity |
 
 The timeout number preserves the **last reported** monitored-state selector;

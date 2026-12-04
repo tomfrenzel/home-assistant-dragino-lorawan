@@ -1,4 +1,27 @@
 {
+  "services": {
+    "cpl03lb_set_mod2_trigger": {
+      "name": "CPL03-LB MOD2-Eingang konfigurieren",
+      "description": "Flanke und Entprellverzoegerung eines MOD2-Eingangs gemeinsam setzen. Erfordert den beobachteten MOD2-Modus und Firmware 1.1.3 oder neuer. Das Geraet meldet die Verzoegerung nicht zurueck.",
+      "fields": {
+        "device_id": {"name": "Geraet"},
+        "channel": {"name": "Eingangskanal"},
+        "rising": {"name": "Steigende Flanke"},
+        "delay_milliseconds": {"name": "Verzoegerung"}
+      }
+    },
+    "cpl03lb_set_report_on_change": {
+      "name": "CPL03-LB-Aenderungsberichte konfigurieren",
+      "description": "MOD2-Aenderungsberichte und alle drei Schwellenwerte gemeinsam setzen. Erfordert den beobachteten MOD2-Modus und Firmware 1.1.1 oder neuer. Die Schwellenwerte werden vom Geraet nicht zurueckgemeldet.",
+      "fields": {
+        "device_id": {"name": "Geraet"},
+        "enabled": {"name": "Aktiviert"},
+        "pa8_threshold": {"name": "PA8-Schwellenwert"},
+        "pa4_threshold": {"name": "PA4-Schwellenwert"},
+        "pb15_threshold": {"name": "PB15-Schwellenwert"}
+      }
+    }
+  },
   "config": {
     "abort": {
       "already_configured": "Dragino ist bereits konfiguriert",
