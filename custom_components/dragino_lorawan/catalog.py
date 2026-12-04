@@ -6,9 +6,9 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from . import DraginoConfigEntry
 from .coordinator import DraginoCoordinator
 from .model_entities import create_entities
-from .models import cpl03lb, lds02, lwl02
+from .models import cpl03lb, ldds75, lds02, lwl02
 
-CATALOGS = (cpl03lb, lds02, lwl02)
+CATALOGS = (cpl03lb, ldds75, lds02, lwl02)
 
 
 @callback
