@@ -340,3 +340,46 @@ async def test_atomic_modes_and_firmware_gate(
         hass.states.get(entity_id("number", "set_adc_mode_power_duration")).state
         == "unknown"
     )
+
+
+@pytest.mark.usefixtures("setup_device")
+async def test_readings_follow_observed_mode(
+    hass: HomeAssistant,
+    descriptor: DeviceDescriptor,
+    mock_connection: MockConnection,
+    entity_id: Callable[[str, str], str],
+) -> None:
+    """Probe readings outside the observed type are unavailable, not stale."""
+    keys = (
+        ("sensor", "external_temperature"),
+        ("sensor", "external_humidity"),
+        ("sensor", "illuminance"),
+        ("sensor", "external_count"),
+        ("sensor", "device_time_seconds"),
+        ("binary_sensor", "external_input"),
+        ("binary_sensor", "external_sensor_disconnected"),
+    )
+    for domain, key in keys:
+        assert hass.states.get(entity_id(domain, key)).state == "unknown"
+    now = datetime.now(UTC)
+    for seconds, frame, available in (
+        (
+            0,
+            "cc4e07d001f40107d00000",
+            {"external_temperature", "external_sensor_disconnected"},
+        ),
+        (1, "cc4e07d001f40500640000", {"illuminance"}),
+    ):
+        mock_connection.emit(
+            UplinkEvent(
+                descriptor=descriptor,
+                received_at=now + timedelta(seconds=seconds),
+                f_port=2,
+                data=bytes.fromhex(frame),
+            )
+        )
+        await hass.async_block_till_done()
+        for domain, key in keys:
+            state = hass.states.get(entity_id(domain, key)).state
+            assert (state != "unavailable") is (key in available), (frame, key)
+    assert hass.states.get(entity_id("sensor", "illuminance")).state == "100.0"

@@ -7,7 +7,9 @@ supplementary entities use English names and key-based translation/identity.
 
 ## Live data and reported configuration
 
-Unknown/absent/inapplicable values remain unknown. New diagnostic entities are
+Unknown/absent values remain unknown. Once an external sensor type is
+observed, probe readings that type does not supply are unavailable; this also
+hides values the library keeps from an earlier type. New diagnostic entities are
 disabled by default. Status, alarm configuration, probe identifiers and live
 readings retain independent library freshness; none confirms an unreported
 setting or replaces a live probe mode.

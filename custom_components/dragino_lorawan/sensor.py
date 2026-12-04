@@ -284,7 +284,7 @@ LHT65_SENSORS = (
     LHT65SensorDescription(
         key="external_temperature",
         translation_key="external_temperature",
-        modes=((LHT65, (1, 9)),),
+        modes=((LHT65, (1, 9)), (LHT65N, (1, 2, 9, 10, 11))),
         device_class=SensorDeviceClass.TEMPERATURE,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         state_class=SensorStateClass.MEASUREMENT,
@@ -293,7 +293,7 @@ LHT65_SENSORS = (
     LHT65SensorDescription(
         key="illuminance",
         translation_key="illuminance",
-        modes=((LHT65, (5,)),),
+        modes=((LHT65, (5,)), (LHT65N, (5,))),
         device_class=SensorDeviceClass.ILLUMINANCE,
         native_unit_of_measurement=LIGHT_LUX,
         state_class=SensorStateClass.MEASUREMENT,
@@ -303,7 +303,7 @@ LHT65_SENSORS = (
     LHT65SensorDescription(
         key="external_voltage",
         translation_key="external_voltage",
-        modes=((LHT65, (6,)),),
+        modes=((LHT65, (6,)), (LHT65N, (6,))),
         device_class=SensorDeviceClass.VOLTAGE,
         native_unit_of_measurement=UnitOfElectricPotential.VOLT,
         state_class=SensorStateClass.MEASUREMENT,
@@ -313,7 +313,7 @@ LHT65_SENSORS = (
     LHT65SensorDescription(
         key="external_count",
         translation_key="external_count",
-        modes=((LHT65, (7, 8)),),
+        modes=((LHT65, (7, 8)), (LHT65N, (4, 7, 8))),
         state_class=SensorStateClass.TOTAL_INCREASING,
         entity_registry_enabled_default=False,
         value_fn=lambda device: device.external_count,
@@ -395,6 +395,7 @@ LHT65N_SENSORS: tuple[ModelSensorDescription[LHT65N], ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         entity_registry_enabled_default=False,
         value_fn=lambda device: device.external_humidity,
+        supported_fn=lambda device: device.external_sensor_type in (None, 11),
     ),
     ModelSensorDescription(
         key="firmware_version",

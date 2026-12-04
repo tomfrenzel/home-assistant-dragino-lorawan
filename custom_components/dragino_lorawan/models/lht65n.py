@@ -1,5 +1,7 @@
 """LHT65N supplementary entities using its independent typed model."""
 
+from collections.abc import Callable
+
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.components.number import NumberMode
 from homeassistant.const import EntityCategory, UnitOfTemperature, UnitOfTime
@@ -13,6 +15,7 @@ from ..model_entities import (
     SelectSpec,
     SensorSpec,
     SwitchSpec,
+    observed_mode_in,
 )
 
 DEVICE_TYPE = LHT65N
@@ -28,6 +31,11 @@ _MODES = {
     "count_rising": (8, 1),
 }
 
+
+def _modes(*modes: int) -> Callable[[LHT65N], bool]:
+    return observed_mode_in(lambda d: d.external_sensor_type, *modes)
+
+
 SPECS = (
     *(
         BinarySpec(
@@ -35,6 +43,7 @@ SPECS = (
             translation_key=key,
             name=name,
             value=value,
+            supported=supported,
             entity_category=EntityCategory.DIAGNOSTIC,
             entity_registry_enabled_default=False,
             device_class=(
@@ -43,42 +52,49 @@ SPECS = (
                 else None
             ),
         )
-        for key, name, value in (
-            ("external_input", "External input", lambda d: d.external_input),
+        for key, name, value, supported in (
+            ("external_input", "External input", lambda d: d.external_input, _modes(4)),
             (
                 "external_interrupt",
                 "External interrupt",
                 lambda d: d.external_interrupt,
+                _modes(4),
             ),
             (
                 "external_sensor_disconnected",
                 "External sensor disconnected",
                 lambda d: d.external_sensor_disconnected,
+                _modes(1, 2, 9, 10, 11),
             ),
             (
                 "time_sync_ok",
                 "Time synchronization flag",
                 lambda d: d.time_sync_ok,
+                _modes(9, 10),
             ),
             (
                 "time_sync_requested",
                 "Time synchronization requested",
                 lambda d: d.time_sync_requested,
+                _modes(9, 10),
             ),
             (
                 "supports_external_modes",
                 "Supports external modes",
                 lambda d: d.supports_external_modes,
+                None,
             ),
             (
                 "supports_alarm_configuration",
                 "Supports alarm configuration",
                 lambda d: d.supports_alarm_configuration,
+                None,
             ),
             (
                 "supports_additional_probe_ids",
                 "Supports additional probe identifiers",
                 lambda d: d.supports_additional_probe_ids,
+                None,
             ),
         )
     ),
@@ -89,6 +105,7 @@ SPECS = (
             name=name,
             value=value,
             native_unit_of_measurement=unit,
+            supported=_modes(9, 10) if key == "device_time_seconds" else None,
             entity_category=EntityCategory.DIAGNOSTIC,
             entity_registry_enabled_default=False,
         )
