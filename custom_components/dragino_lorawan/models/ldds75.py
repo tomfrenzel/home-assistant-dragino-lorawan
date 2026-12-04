@@ -13,6 +13,7 @@ SPECS: tuple[BinarySpec[LDDS75] | NumberSpec[LDDS75], ...] = (
         translation_key="supports_extended_payload",
         name="Supports extended payload",
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
         value=lambda device: device.supports_extended_payload,
     ),
     NumberSpec(

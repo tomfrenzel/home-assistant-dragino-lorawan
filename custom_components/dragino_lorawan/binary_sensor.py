@@ -300,6 +300,7 @@ LDDS75_BINARY_SENSORS: tuple[ModelBinarySensorDescription[LDDS75], ...] = (
         translation_key="ultrasonic_probe",
         device_class=BinarySensorDeviceClass.CONNECTIVITY,
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
         value_fn=lambda device: device.sensor_detected,
     ),
 )
