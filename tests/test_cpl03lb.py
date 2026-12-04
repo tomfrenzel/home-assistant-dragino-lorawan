@@ -308,7 +308,7 @@ async def test_request_deadline(
     with (
         patch.object(mock_connection, "async_send_downlink", side_effect=stalled_send),
         patch(
-            "custom_components.dragino_lorawan.button.timeout",
+            "custom_components.dragino_lorawan.model_entities.timeout",
             return_value=timeout(0),
         ) as deadline,
         pytest.raises(HomeAssistantError, match="Timed out queueing"),

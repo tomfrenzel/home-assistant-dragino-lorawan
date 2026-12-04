@@ -524,6 +524,13 @@ SPECS = (
         entity_category=EntityCategory.CONFIG,
     ),
     ButtonSpec[CPL03LB](
+        key="request_device_status",
+        name="Request device status",
+        translation_key="request_device_status",
+        command=lambda d: d.async_request_device_status(),
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    ButtonSpec[CPL03LB](
         key="request_configuration",
         name="Request configuration",
         translation_key="request_configuration",
