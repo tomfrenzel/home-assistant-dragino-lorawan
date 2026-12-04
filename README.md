@@ -94,7 +94,8 @@ version and battery voltage. The LHT65N is only in the ChirpStack device catalog
 LDDS75 distance is reported in millimetres and stays unknown when the ultrasonic
 probe is not connected or the reading is out of range (20 mm or less). The
 optional DS18B20 probe temperature is disabled by default. **Ultrasonic probe**
-(firmware v1.1.4 and later) shows whether the distance probe is connected.
+(firmware v1.1.4 and later, disabled by default) shows whether the distance
+probe is connected.
 
 LDDS75 **Interrupt** events fire when a reading was sent because the
 external interrupt pin triggered (see `AT+INTMOD`), for example from a button or
@@ -151,9 +152,10 @@ Devices are matched by catalog identity. Renaming a custom profile to a supporte
 model does not make it discoverable. One integration entry handles matching
 devices across all configured LoRaWAN connections.
 
-Battery percentage is enabled by default. Battery voltage, event count, and
-event duration are diagnostic entities disabled by default; enable them in the
-entity settings if needed.
+Among diagnostic entities, only battery percentage, work mode, firmware version,
+and buttons are enabled by default. All other diagnostics (for example battery
+voltage, event count, event duration, flags, and capabilities) are disabled by
+default; enable them in the entity settings if needed.
 
 Every model also has disabled-by-default diagnostic **Signal strength** (RSSI)
 and **Signal-to-noise ratio** (SNR) entities. They show the strongest gateway
