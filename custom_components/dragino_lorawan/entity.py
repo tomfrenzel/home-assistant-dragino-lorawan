@@ -10,7 +10,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import EntityDescription
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from dragino_lorawan import LT22222, DraginoDevice
+from dragino_lorawan import LT22222L, DraginoDevice
 
 from . import DraginoConfigEntry
 from .coordinator import DraginoCoordinator
@@ -27,7 +27,7 @@ def async_setup_entities(
 
     @callback
     def added(coordinator: DraginoCoordinator) -> None:
-        if isinstance(coordinator.data, LT22222):
+        if isinstance(coordinator.data, LT22222L):
             async_add_entities(factory(coordinator))
 
     entry.async_on_unload(entry.runtime_data.subscribe_coordinator_added(added))
@@ -63,9 +63,9 @@ class DraginoEntity(LoRaWANEntity[DraginoDevice]):
 
     @property
     @override
-    def device(self) -> LT22222:
+    def device(self) -> LT22222L:
         """Return the LT-22222-L device."""
         device = self.coordinator.data
         if TYPE_CHECKING:
-            assert isinstance(device, LT22222)
+            assert isinstance(device, LT22222L)
         return device

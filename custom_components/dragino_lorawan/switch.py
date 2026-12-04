@@ -10,6 +10,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from lorawan_connection import DownlinkError
 
 from . import DOMAIN, DraginoConfigEntry
+from .catalog import async_setup_catalog
 from .coordinator import DraginoCoordinator
 from .entity import DraginoEntity, async_setup_entities
 
@@ -23,6 +24,7 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up Dragino switches."""
+    async_setup_catalog(entry, async_add_entities, "switch")
     async_setup_entities(
         hass,
         entry,

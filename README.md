@@ -25,6 +25,47 @@ balloobbot repository. Please submit issues and pull requests here.
 To install manually, copy `custom_components/dragino_lorawan` into your Home
 Assistant `config/custom_components` directory and restart.
 
+### Unreleased library support on this branch
+
+This development branch pins `dragino-lorawan` to commit
+`93e14f90c6282fb66613f217b1ebdb831279c88f`, not the published 0.2.0 package.
+Home Assistant installs that exact Git revision; Git and access to GitHub are
+required. No library or integration release is implied.
+
+All nine supported models now expose additional typed measurements, diagnostics,
+capability flags, requests and safely representable configuration controls.
+Existing entity IDs remain stable. Per-device API inventories list the mappings,
+units, firmware/mode guards and commands requiring atomic multi-parameter UI
+or missing library support:
+
+| Model | Entity and command inventory |
+| --- | --- |
+| CPL03-LB | [CPL03-LB](docs/devices/cpl03lb.md) |
+| LDS02 | [LDS02](docs/devices/lds02.md) |
+| LWL02 | [LWL02](docs/devices/lwl02.md) |
+| LDDS75 | [LDDS75](docs/devices/ldds75.md) |
+| LHT52 | [LHT52](docs/devices/lht52.md) |
+| LHT65 | [LHT65](docs/devices/lht65.md) |
+| LHT65N | [LHT65N](docs/devices/lht65n.md) |
+| LSE01 | [LSE01](docs/devices/lse01.md) |
+| LT-22222-L | [LT-22222-L](docs/devices/lt22222l.md) |
+
+Configuration numbers, switches and selects show **device-reported state only**.
+Write-only settings remain unknown. Their `last_requested` attribute persists
+local intent across reloads/restarts and is explicitly unverified:
+`request_is_confirmation=false`. `readback` identifies reported versus write-only
+controls; it does not confirm any request. Requests are recorded only after
+successful queue submission. A queue response, transmission or ACK cannot confirm
+application, and a failed/cancelled request does not change readings or local
+intent. Queue waits are bounded to 30 seconds; timeout does not remove a command
+already submitted to the network server.
+
+Mode/firmware-dependent controls are unavailable until the library can establish
+their applicability. No mode changes, count resets, power changes or status
+requests run automatically. Diagnostic entities are generally disabled by
+default. New names use English fallback translations where a localized name is
+not yet available. No live hardware was changed or tested for this branch.
+
 ## Devices
 
 | Model | Entities | Connections |
@@ -40,9 +81,8 @@ Assistant `config/custom_components` directory and restart.
 | LSE01 | Soil moisture, soil temperature, soil conductivity, battery percentage, battery voltage, external probe temperature, and interrupt event | The Things Network / The Things Stack |
 
 LT-22222-L input measurements depend on its reporting mode. Its firmware version
-remains unknown until a port-5 device-status report arrives. The integration does
-not request this report; [Dragino's manual](https://docs.dragino.com/docs/LoRaWAN-End-Node/io-controllers-sensor-nodes/lt-22222-l/#34226-query-firmware-version-frequency-band-subband-and-tdc-time)
-describes requesting it with a `26 01` downlink.
+remains unknown until a port-5 device-status report arrives. Use its explicit
+**Request device status** button to request this report.
 
 LHT65 and LHT65N illuminance, external voltage, and external counter entities,
 and LHT65N external humidity (SHT31 probe), are disabled by
@@ -78,21 +118,26 @@ Their state changes when the device reports it. A timeout does not remove a
 queued command from the network server.
 
 For LWL02, **Reporting interval** sets the periodic keep-alive interval in seconds.
-It shows the last value requested during this Home Assistant session, not a
-setting read from the sensor. Leak-triggered reports remain enabled.
+It remains unknown because the sensor does not report that setting; the
+persisted `last_requested` attribute shows unverified local intent.
+Leak-triggered reports are not implicitly changed.
 **Request reset** clears both the event count and last leak duration on the sensor.
 The displayed readings change when the sensor reports them.
 
 For CPL03-LB, single-contact mode reports its contact, alarm, pulse count, and last
 event duration in **seconds** (open or closed, depending on the trigger setting).
 Three-counter mode (`AT+MOD=2`, port 6) reports PA8, PA4, and PB15 pulse counts;
-three-interrupt mode (`AT+MOD=3`, port 7) reports their contact levels instead.
-Entities for all three modes are registered with stable IDs; changing modes
+three-interrupt mode (`AT+MOD=3`, port 7) reports their contact levels and separate
+trigger flags instead. People-counter mode (port 8) reports two directional
+counts, not reliable occupancy.
+Entities for all four modes are registered with stable IDs; changing modes
 clears readings that the new mode does not report.
 Pulse counts use cumulative statistics only in `CMOD=SUM`; interval counts
 (`CMOD=PART`) are not treated as growing totals. History and configuration
-responses do not replace live readings. People-counter mode (port 8) is not
-supported.
+responses do not replace live readings. The pinned library does not provide a
+reviewed history API, so no history entities or history polling are invented.
+The explicit **Request configuration** button requests the documented port-4
+readback subset; other settings remain write-only.
 
 **Request device status** queues `26 01` on port 2. A later port-5 reply supplies
 the firmware version and battery voltage; it does not supply a battery percentage.

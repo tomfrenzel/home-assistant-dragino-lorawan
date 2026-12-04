@@ -36,13 +36,14 @@ from dragino_lorawan import (
     LHT65,
     LHT65N,
     LSE01,
-    LT22222,
+    LT22222L,
     LWL02,
     ContactDevice,
     DraginoDevice,
 )
 
 from . import DraginoConfigEntry
+from .catalog import async_setup_catalog
 from .coordinator import DraginoCoordinator
 from .entity import DraginoEntity, async_setup_entities
 
@@ -54,7 +55,7 @@ class DraginoSensorDescription(SensorEntityDescription):
     """Describe a measurement exposed by a model."""
 
     channels: tuple[int, ...]
-    value_fn: Callable[[LT22222, int], float | int | None]
+    value_fn: Callable[[LT22222L, int], float | int | None]
 
 
 SENSORS = (
@@ -95,6 +96,7 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Create measurement entities for the collection."""
+    async_setup_catalog(entry, async_add_entities, "sensor")
     async_setup_entities(
         hass,
         entry,
@@ -112,7 +114,8 @@ async def async_setup_entry(
             DeviceSensor(coordinator, description) for description in SIGNAL_SENSORS
         )
         if isinstance(
-            coordinator.data, (LHT65, LDS02, LWL02, CPL03LB, LDDS75, LHT52, LSE01)
+            coordinator.data,
+            (LHT65, LHT65N, LDS02, LWL02, CPL03LB, LDDS75, LHT52, LSE01),
         ):
             async_add_entities(
                 [
@@ -130,7 +133,7 @@ async def async_setup_entry(
                     )
                 ]
             )
-        if isinstance(coordinator.data, LHT65):
+        if isinstance(coordinator.data, (LHT65, LHT65N)):
             async_add_entities(
                 LHT65Sensor(coordinator, description) for description in LHT65_SENSORS
             )
@@ -162,7 +165,7 @@ async def async_setup_entry(
             async_add_entities(
                 ModelSensor(coordinator, description) for description in LSE01_SENSORS
             )
-        elif isinstance(coordinator.data, LT22222):
+        elif isinstance(coordinator.data, LT22222L):
             async_add_entities([LT22222FirmwareSensor(coordinator)])
 
     entry.async_on_unload(entry.runtime_data.subscribe_coordinator_added(added))
@@ -239,7 +242,7 @@ class DeviceSensor(LoRaWANEntity[DraginoDevice], SensorEntity):
 class LHT65SensorDescription(SensorEntityDescription):
     """Describe a value supplied by the LHT65 model."""
 
-    value_fn: Callable[[LHT65], float | int | None]
+    value_fn: Callable[[LHT65 | LHT65N], float | int | None]
 
 
 LHT65_SENSORS = (
@@ -321,7 +324,7 @@ class LHT65Sensor(LoRaWANEntity[DraginoDevice], SensorEntity):
     def native_value(self) -> float | int | None:
         device = self.device
         if TYPE_CHECKING:
-            assert isinstance(device, LHT65)
+            assert isinstance(device, (LHT65, LHT65N))
         return self.entity_description.value_fn(device)
 
 
@@ -566,7 +569,7 @@ CPL03LB_SENSORS = (
         key="work_mode",
         translation_key="cpl03lb_work_mode",
         device_class=SensorDeviceClass.ENUM,
-        options=["cpl01", "cpl03", "interrupt"],
+        options=["cpl01", "cpl03", "interrupt", "people"],
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda device: device.work_mode,
     ),
@@ -657,7 +660,7 @@ class DraginoBattery(LoRaWANEntity[DraginoDevice], SensorEntity):
         return None
 
 
-class LT22222FirmwareSensor(LoRaWANEntity[LT22222], SensorEntity):
+class LT22222FirmwareSensor(LoRaWANEntity[LT22222L], SensorEntity):
     """Represent the LT-22222-L firmware version."""
 
     coordinator: DraginoCoordinator

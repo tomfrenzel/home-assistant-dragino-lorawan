@@ -21,6 +21,7 @@ PLATFORMS = [
     Platform.EVENT,
     Platform.NUMBER,
     Platform.SENSOR,
+    Platform.SELECT,
     Platform.SWITCH,
 ]
 

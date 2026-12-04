@@ -18,6 +18,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from dragino_lorawan import CPL03LB, LDDS75, LDS02, LHT52, LWL02, DraginoDevice
 
 from . import DraginoConfigEntry
+from .catalog import async_setup_catalog
 from .coordinator import DraginoCoordinator
 from .entity import DraginoEntity, async_setup_entities
 
@@ -30,6 +31,7 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up Dragino binary sensors."""
+    async_setup_catalog(entry, async_add_entities, "binary_sensor")
     async_setup_entities(
         hass,
         entry,
@@ -76,6 +78,39 @@ async def async_setup_entry(
                             device_class=BinarySensorDeviceClass.PROBLEM,
                         ),
                     )
+                ]
+            )
+            async_add_entities(
+                [
+                    ContactSensor(
+                        coordinator,
+                        BinarySensorEntityDescription(
+                            key="moisture",
+                            translation_key="moisture",
+                            device_class=BinarySensorDeviceClass.MOISTURE,
+                        ),
+                    )
+                ]
+            )
+        elif isinstance(coordinator.data, LWL02):
+            async_add_entities(
+                [
+                    ContactSensor(
+                        coordinator,
+                        BinarySensorEntityDescription(
+                            key="contact",
+                            translation_key="door",
+                            device_class=BinarySensorDeviceClass.DOOR,
+                        ),
+                    ),
+                    ContactSensor(
+                        coordinator,
+                        BinarySensorEntityDescription(
+                            key="alarm",
+                            translation_key="contact_alarm",
+                            device_class=BinarySensorDeviceClass.PROBLEM,
+                        ),
+                    ),
                 ]
             )
         elif isinstance(coordinator.data, CPL03LB):
@@ -128,7 +163,14 @@ class ContactSensor(LoRaWANEntity[DraginoDevice], BinarySensorEntity):
         device = self.device
         if TYPE_CHECKING:
             assert isinstance(device, (LDS02, LWL02))
-        return device.alarm if self.entity_description.key == "alarm" else device.active
+        key = self.entity_description.key
+        if key == "alarm":
+            return device.alarm
+        if key == "moisture" and isinstance(device, LDS02):
+            return device.water_leak
+        if key == "contact" and isinstance(device, LWL02):
+            return device.door_open
+        return device.active
 
 
 @dataclass(frozen=True, kw_only=True)

@@ -3,22 +3,22 @@
     "abort": {
       "already_configured": "Dragino ist bereits konfiguriert",
       "no_lorawan_connections": "Richte zuerst eine LoRaWAN-Verbindung ein.",
-      "no_supported_devices": "In deinen LoRaWAN-Verbindungen wurden keine unterstützten Dragino-Geräte gefunden.",
+      "no_supported_devices": "In deinen LoRaWAN-Verbindungen wurden keine unterst\u00fctzten Dragino-Ger\u00e4te gefunden.",
       "single_instance_allowed": "Dragino ist bereits konfiguriert"
     },
     "step": {
       "confirm": {
-        "description": "Richte Dragino-Geräte aus deinen LoRaWAN-Verbindungen ein."
+        "description": "Richte Dragino-Ger\u00e4te aus deinen LoRaWAN-Verbindungen ein."
       }
     }
   },
   "entity": {
     "binary_sensor": {
       "contact_open": {
-        "name": "Öffnung"
+        "name": "\u00d6ffnung"
       },
       "door": {
-        "name": "Tür"
+        "name": "T\u00fcr"
       },
       "moisture": {
         "name": "Feuchtigkeit"
@@ -39,13 +39,94 @@
         "name": "Digitaleingang {channel}"
       },
       "door_open_alarm": {
-        "name": "Alarm bei offener Tür"
+        "name": "Alarm bei offener T\u00fcr"
       },
       "ultrasonic_probe": {
         "name": "Ultraschallsonde"
       },
       "external_probe": {
         "name": "Externe Sonde"
+      },
+      "supports_interrupt_mode": {
+        "name": "Interrupt mode firmware support"
+      },
+      "supports_report_on_change": {
+        "name": "Report on change firmware support"
+      },
+      "supports_people_counting": {
+        "name": "People counting firmware support"
+      },
+      "counts_are_cumulative": {
+        "name": "Counts are cumulative"
+      },
+      "tdc_interval": {
+        "name": "Periodic report"
+      },
+      "pa8_triggered": {
+        "name": "PA8 triggered"
+      },
+      "pa4_triggered": {
+        "name": "PA4 triggered"
+      },
+      "pb15_triggered": {
+        "name": "PB15 triggered"
+      },
+      "timeout_alarm_enabled": {
+        "name": "Timeout alarm configured"
+      },
+      "supports_extended_payload": {
+        "name": "Supports extended payload"
+      },
+      "supports_edc": {
+        "name": "EDC firmware support"
+      },
+      "external_input": {
+        "name": "External input"
+      },
+      "external_interrupt": {
+        "name": "External interrupt"
+      },
+      "external_sensor_disconnected": {
+        "name": "External sensor disconnected"
+      },
+      "time_sync_succeeded": {
+        "name": "Time synchronization succeeded"
+      },
+      "time_sync_requested": {
+        "name": "Time synchronization requested"
+      },
+      "supports_external_modes": {
+        "name": "Supports external modes"
+      },
+      "supports_extended_external_modes": {
+        "name": "Supports extended external modes"
+      },
+      "time_sync_ok": {
+        "name": "Time synchronization flag"
+      },
+      "supports_alarm_configuration": {
+        "name": "Supports alarm configuration"
+      },
+      "supports_additional_probe_ids": {
+        "name": "Supports additional probe identifiers"
+      },
+      "sensor_flag": {
+        "name": "Sensor detected flag"
+      },
+      "supports_raw_mode": {
+        "name": "Supports raw mode"
+      },
+      "first_after_join": {
+        "name": "First after join"
+      },
+      "supports_long_latch": {
+        "name": "Supports long output latch"
+      },
+      "supports_saved_outputs": {
+        "name": "Supports saved outputs"
+      },
+      "timeout_alarm_monitored_open": {
+        "name": "Timeout monitors open contact"
       }
     },
     "sensor": {
@@ -56,10 +137,10 @@
         "name": "Luftfeuchtigkeit"
       },
       "illuminance": {
-        "name": "Beleuchtungsstärke"
+        "name": "Beleuchtungsst\u00e4rke"
       },
       "rssi": {
-        "name": "Signalstärke"
+        "name": "Signalst\u00e4rke"
       },
       "temperature": {
         "name": "Temperatur"
@@ -68,8 +149,9 @@
         "name": "Betriebsart",
         "state": {
           "cpl01": "Einzelner Kontakt",
-          "cpl03": "Drei Impulszähler",
-          "interrupt": "Drei Kontakteingänge"
+          "cpl03": "Drei Impulsz\u00e4hler",
+          "interrupt": "Drei Kontakteing\u00e4nge",
+          "people": "Directional people counters"
         }
       },
       "firmware_version": {
@@ -91,16 +173,16 @@
         "name": "Batteriespannung"
       },
       "current": {
-        "name": "Stromstärke {channel}"
+        "name": "Stromst\u00e4rke {channel}"
       },
       "distance": {
         "name": "Entfernung"
       },
       "digital_count": {
-        "name": "Digitaler Zähler {channel}"
+        "name": "Digitaler Z\u00e4hler {channel}"
       },
       "external_count": {
-        "name": "Externer Zähler"
+        "name": "Externer Z\u00e4hler"
       },
       "external_humidity": {
         "name": "Externe Luftfeuchtigkeit"
@@ -115,7 +197,7 @@
         "name": "Spannung {channel}"
       },
       "voltage_count": {
-        "name": "Spannungszähler {channel}"
+        "name": "Spannungsz\u00e4hler {channel}"
       },
       "event_count": {
         "name": "Ereignisanzahl"
@@ -130,10 +212,130 @@
         "name": "Bodentemperatur"
       },
       "soil_conductivity": {
-        "name": "Bodenleitfähigkeit"
+        "name": "Bodenleitf\u00e4higkeit"
       },
       "snr": {
-        "name": "Signal-Rausch-Verhältnis"
+        "name": "Signal-Rausch-Verh\u00e4ltnis"
+      },
+      "pa8_to_pa4_count": {
+        "name": "PA8 to PA4 count"
+      },
+      "pa4_to_pa8_count": {
+        "name": "PA4 to PA8 count"
+      },
+      "device_time_seconds": {
+        "name": "Device time seconds"
+      },
+      "calculate_flag": {
+        "name": "Calculation flag"
+      },
+      "trigger1_mode": {
+        "name": "Trigger 1 mode"
+      },
+      "roc_flags": {
+        "name": "Report on change flags"
+      },
+      "roc_byte": {
+        "name": "Report on change byte"
+      },
+      "interrupt_reserved_hex": {
+        "name": "Interrupt reserved bytes"
+      },
+      "sensor_model": {
+        "name": "Sensor model identifier"
+      },
+      "frequency_band": {
+        "name": "Frequency band identifier"
+      },
+      "sub_band": {
+        "name": "Sub-band identifier"
+      },
+      "pa8_trigger_selector": {
+        "name": "PA8 trigger selector"
+      },
+      "pa4_trigger_selector": {
+        "name": "PA4 trigger selector"
+      },
+      "pb15_trigger_selector": {
+        "name": "PB15 trigger selector"
+      },
+      "work_mode": {
+        "name": "Work mode"
+      },
+      "edc_count_mode": {
+        "name": "EDC count selector"
+      },
+      "edc_count": {
+        "name": "EDC count"
+      },
+      "external_sensor_type": {
+        "name": "External sensor type"
+      },
+      "external_sensor_raw": {
+        "name": "External sensor raw value"
+      },
+      "external_sensor_id": {
+        "name": "External sensor ID"
+      },
+      "reported_battery_status": {
+        "name": "Reported battery status"
+      },
+      "reported_external_sensor_mode": {
+        "name": "Reported external sensor mode"
+      },
+      "external_status_flags": {
+        "name": "External status flags"
+      },
+      "ds18b20_sensor_id": {
+        "name": "DS18B20 sensor identifier"
+      },
+      "sht31_sensor_id": {
+        "name": "SHT31 sensor identifier"
+      },
+      "tmp117_sensor_id": {
+        "name": "TMP117 sensor identifier"
+      },
+      "alarm_mode": {
+        "name": "Alarm mode"
+      },
+      "alarm_sample_interval_seconds": {
+        "name": "Alarm sample interval"
+      },
+      "alarm_low_temperature": {
+        "name": "Alarm low temperature"
+      },
+      "alarm_high_temperature": {
+        "name": "Alarm high temperature"
+      },
+      "alarm_fluctuation_degrees": {
+        "name": "Alarm fluctuation"
+      },
+      "reported_work_mode": {
+        "name": "Reported work mode"
+      },
+      "interrupt_flags": {
+        "name": "Interrupt flags"
+      },
+      "soil_dielectric_constant": {
+        "name": "Soil dielectric constant"
+      },
+      "raw_soil_moisture": {
+        "name": "Raw soil moisture"
+      },
+      "raw_soil_conductivity": {
+        "name": "Raw soil conductivity"
+      },
+      "analog_trigger_enabled_flags": {
+        "name": "Analog trigger enabled flags"
+      },
+      "analog_trigger_occurrence_flags": {
+        "name": "Analog trigger occurrence flags"
+      },
+      "digital_trigger_enabled_flags": {
+        "name": "Digital trigger enabled flags"
+      },
+      "digital_trigger_occurrence_flags": {
+        "name": "Digital trigger occurrence flags"
       }
     },
     "switch": {
@@ -142,14 +344,59 @@
       },
       "relay": {
         "name": "Relais {channel}"
+      },
+      "event_reporting": {
+        "name": "Event reporting"
+      },
+      "timeout_alarm_monitored_open": {
+        "name": "Timeout monitors open contact"
+      },
+      "cumulative_counting": {
+        "name": "Cumulative counting"
+      },
+      "time_sync": {
+        "name": "Time synchronization"
+      },
+      "confirmed_uplinks": {
+        "name": "Confirmed uplinks"
+      },
+      "probe_id_reporting": {
+        "name": "DS18B20 identifier reporting"
+      },
+      "sht31_id_reporting": {
+        "name": "SHT31 identifier reporting"
+      },
+      "tmp117_id_reporting": {
+        "name": "TMP117 identifier reporting"
+      },
+      "trigger_mode": {
+        "name": "Supplemental trigger mode"
       }
     },
     "button": {
       "request_device_status": {
-        "name": "Gerätestatus anfordern"
+        "name": "Ger\u00e4testatus anfordern"
       },
       "request_reset": {
-        "name": "Zurücksetzen anfordern"
+        "name": "Zur\u00fccksetzen anfordern"
+      },
+      "request_configuration": {
+        "name": "Request configuration"
+      },
+      "clear_counts": {
+        "name": "Clear all counters"
+      },
+      "request_external_sensor_id": {
+        "name": "Request external sensor ID"
+      },
+      "request_alarm_configuration": {
+        "name": "Request alarm configuration"
+      },
+      "request_live_data": {
+        "name": "Request live data"
+      },
+      "request_trigger_settings": {
+        "name": "Request trigger settings"
       }
     },
     "event": {
@@ -158,7 +405,7 @@
         "state_attributes": {
           "event_type": {
             "state": {
-              "triggered": "Ausgelöst"
+              "triggered": "Ausgel\u00f6st"
             }
           }
         }
@@ -167,18 +414,86 @@
     "number": {
       "reporting_interval": {
         "name": "Meldeintervall"
+      },
+      "power_output_duration": {
+        "name": "5 V output duration"
+      },
+      "random_time_offset": {
+        "name": "Random time offset"
+      },
+      "timeout_alarm_seconds": {
+        "name": "Timeout alarm duration"
+      },
+      "timeout_alarm_repeat_interval": {
+        "name": "Timeout alarm repeat interval"
+      },
+      "set_calculate_flag": {
+        "name": "Calculation flag"
+      },
+      "set_pa8_count": {
+        "name": "PA8 or single contact counter value"
+      },
+      "set_pa4_count": {
+        "name": "PA4 counter value"
+      },
+      "set_pb15_count": {
+        "name": "PB15 counter value"
+      },
+      "open_timeout_alarm": {
+        "name": "Open door timeout alarm"
+      },
+      "set_adc_mode_power_duration": {
+        "name": "Set ADC mode power duration"
+      },
+      "set_external_count": {
+        "name": "Set external count"
+      },
+      "trigger_interval": {
+        "name": "Trigger interval"
+      },
+      "save_interval": {
+        "name": "Flash save interval"
+      },
+      "set_digital_count_1": {
+        "name": "Set digital count 1"
+      },
+      "set_digital_count_2": {
+        "name": "Set digital count 2"
+      },
+      "set_voltage_count": {
+        "name": "Set voltage count"
+      },
+      "set_voltage_count_threshold_above": {
+        "name": "Set voltage count threshold above"
+      },
+      "set_voltage_count_threshold_below": {
+        "name": "Set voltage count threshold below"
+      }
+    },
+    "select": {
+      "input_mode": {
+        "name": "Input mode"
+      },
+      "external_sensor_mode": {
+        "name": "External sensor mode"
+      },
+      "work_mode": {
+        "name": "Work mode"
+      },
+      "digital_triggers": {
+        "name": "Digital trigger inputs"
       }
     }
   },
   "exceptions": {
     "command_queue_timeout": {
-      "message": "Zeitüberschreitung beim Einreihen des Befehls. Er befindet sich möglicherweise noch in der Warteschlange des Netzwerkservers."
+      "message": "Zeit\u00fcberschreitung beim Einreihen des Befehls. Er befindet sich m\u00f6glicherweise noch in der Warteschlange des Netzwerkservers."
     },
     "command_failed": {
-      "message": "Der Befehl konnte nicht gesendet werden. Prüfe die LoRaWAN-Verbindung und die Schreibberechtigung des API-Schlüssels."
+      "message": "Der Befehl konnte nicht gesendet werden. Pr\u00fcfe die LoRaWAN-Verbindung und die Schreibberechtigung des API-Schl\u00fcssels."
     },
     "command_timeout": {
-      "message": "Zeitüberschreitung beim Warten auf die Bestätigung des Geräts."
+      "message": "Zeit\u00fcberschreitung beim Warten auf die Best\u00e4tigung des Ger\u00e4ts."
     },
     "interval_whole_seconds": {
       "message": "Das Meldeintervall muss einer ganzen Anzahl von Sekunden entsprechen."

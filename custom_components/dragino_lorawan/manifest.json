@@ -29,7 +29,7 @@
     ]
   ],
   "requirements": [
-    "dragino-lorawan==0.2.0"
+    "dragino-lorawan @ git+https://github.com/tomfrenzel/dragino-lorawan.git@93e14f90c6282fb66613f217b1ebdb831279c88f"
   ],
   "single_config_entry": true,
   "version": "0.5.1"
