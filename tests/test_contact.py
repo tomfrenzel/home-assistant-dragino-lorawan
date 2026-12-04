@@ -126,9 +126,7 @@ async def test_contact_entities(
         )
     )
     await hass.async_block_till_done()
-    assert hass.states.get("sensor.garden_event_count").state == (
-        "unknown" if model is LDS02 else "unavailable"
-    )
+    assert hass.states.get("sensor.garden_event_count").state == "unavailable"
     assert hass.states.get(binary).state == "on"
     mock_connection.emit(RemovedEvent(descriptor=descriptor))
     await hass.async_block_till_done()

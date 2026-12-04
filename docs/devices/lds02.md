@@ -8,9 +8,9 @@ captures. English names accompany translation keys equal to entity keys.
 
 | Library property | Representation / limitation |
 | --- | --- |
-| `active`, `water_leak`, `alarm` | Existing mode-aware door, moisture and alarm binary sensors; not duplicated. Combined-mode moisture is independent of door state; door reports clear moisture |
+| `active`, `water_leak`, `alarm` | Existing mode-aware door, moisture and alarm binary sensors; not duplicated. Combined-mode moisture is independent of door state; door reports clear moisture, which is then unavailable |
 | `battery_voltage`, inherited `battery_percentage` | Existing voltage and estimated battery sensors; percentage is voltage-derived, not measured state of charge |
-| `event_count`, `last_duration` | Existing device count and last-duration sensors, minutes; combined-mode values are unknown. Resets/rollovers are not reconstructed as cumulative totals |
+| `event_count`, `last_duration` | Existing device count and last-duration sensors, minutes; unavailable once combined mode is observed. Resets/rollovers are not reconstructed as cumulative totals |
 | `work_mode` | Diagnostic sensor: `door`, `combined`, or unknown |
 | `edc_count_mode` | Diagnostic `open`/`close` count selector, not current door state or confirmed EDC configuration |
 | `edc_count` | Sensor for the count associated with the latest accepted EDC selector; no cumulative statistics |
@@ -18,6 +18,10 @@ captures. English names accompany translation keys equal to entity keys.
 | Inherited `rssi`, `snr` | Existing gateway signal diagnostics |
 | `value_received_at(name)` | Per-field network receive time in the library, not command confirmation or device measurement time; no extra entities |
 | Inherited identity, descriptor, values, metadata, lifecycle/listener and transport properties | Integration infrastructure, not additional measurements |
+
+Once a work mode is observed, moisture is unavailable in door mode and the
+event count and last duration are unavailable in combined mode; with no
+observed mode they remain unknown.
 
 An EDC frame updates its count/selector and battery, not contact mode or door
 state. It does not make door-only controls available.

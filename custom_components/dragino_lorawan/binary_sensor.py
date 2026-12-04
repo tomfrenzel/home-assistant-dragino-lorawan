@@ -149,6 +149,7 @@ class DraginoDigitalInput(DraginoEntity, BinarySensorEntity):
 
 # Readings each work mode does not supply are unavailable once a mode is observed.
 CONTACT_BINARY_MODES: dict[tuple[type, str], tuple[str, ...]] = {
+    (LDS02, "moisture"): ("combined",),
     (LWL02, "contact"): ("combined",),
 }
 

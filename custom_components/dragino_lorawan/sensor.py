@@ -526,7 +526,7 @@ CONTACT_SENSORS = (
         translation_key="event_count",
         state_class=SensorStateClass.TOTAL_INCREASING,
         value_fn=lambda device: device.event_count,
-        modes=((LWL02, ("leak",)),),
+        modes=((LDS02, ("door",)), (LWL02, ("leak",))),
     ),
     ContactSensorDescription(
         key="last_duration",
@@ -536,7 +536,7 @@ CONTACT_SENSORS = (
         device_class=SensorDeviceClass.DURATION,
         native_unit_of_measurement=UnitOfTime.MINUTES,
         value_fn=lambda device: device.last_duration,
-        modes=((LWL02, ("leak",)),),
+        modes=((LDS02, ("door",)), (LWL02, ("leak",))),
     ),
 )
 
