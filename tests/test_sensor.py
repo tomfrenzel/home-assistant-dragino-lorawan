@@ -429,7 +429,9 @@ async def test_optional_probes(
     """Disable optional LHT65 probes until the user enables them."""
     assert await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
-    for key in ("illuminance", "external_voltage", "external_count", "battery_voltage"):
-        entity = er.async_get(hass).async_get(f"sensor.garden_{key}")
+    registry = er.async_get(hass)
+    for key in ("illuminance", "external_voltage", "external_count"):
+        entity = registry.async_get(f"sensor.garden_{key}")
         assert entity.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+    assert registry.async_get("sensor.garden_battery_voltage").disabled_by is None
     await hass.config_entries.async_unload(config_entry.entry_id)

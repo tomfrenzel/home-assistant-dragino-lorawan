@@ -113,15 +113,6 @@ async def test_reported_diagnostics(
     assert entry.entity_category is er.EntityCategory.DIAGNOSTIC
     keys = [spec.key for spec in SPECS]
     assert len(keys) == len(set(keys))
-    assert not set(keys) & {
-        "temperature",
-        "humidity",
-        "battery_voltage",
-        "external_temperature",
-        "illuminance",
-        "external_voltage",
-        "external_count",
-    }
 
 
 @pytest.mark.usefixtures("setup_device")

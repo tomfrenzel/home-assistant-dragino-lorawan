@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, override
+from typing import override
 
 from homeassistant.components.lorawan import LoRaWANEntity
 from homeassistant.components.sensor import (
@@ -136,15 +136,13 @@ async def async_setup_entry(
                     )
                 ]
             )
-        if isinstance(coordinator.data, (LHT65, LHT65N)):
+        if isinstance(coordinator.data, LHT65N):
             async_add_entities(
                 LHT65Sensor(coordinator, description) for description in LHT65_SENSORS
             )
-            if isinstance(coordinator.data, LHT65N):
-                async_add_entities(
-                    ModelSensor(coordinator, description)
-                    for description in LHT65N_SENSORS
-                )
+            async_add_entities(
+                ModelSensor(coordinator, description) for description in LHT65N_SENSORS
+            )
 
         elif isinstance(coordinator.data, LT22222L):
             async_add_entities([LT22222FirmwareSensor(coordinator)])
@@ -224,8 +222,8 @@ class DeviceSensor(LoRaWANEntity[DraginoDevice], SensorEntity):
 class LHT65SensorDescription(SensorEntityDescription):
     """Describe a value supplied by the LHT65 model."""
 
-    value_fn: Callable[[LHT65 | LHT65N], float | int | None]
-    modes: tuple[tuple[type, tuple[int, ...]], ...] = ()
+    value_fn: Callable[[LHT65N], float | int | None]
+    modes: tuple[int, ...] | None = None
 
 
 LHT65_SENSORS = (
@@ -258,7 +256,7 @@ LHT65_SENSORS = (
     LHT65SensorDescription(
         key="external_temperature",
         translation_key="external_temperature",
-        modes=((LHT65, (1, 9)), (LHT65N, (1, 2, 9, 10, 11))),
+        modes=(1, 2, 9, 10, 11),
         device_class=SensorDeviceClass.TEMPERATURE,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         state_class=SensorStateClass.MEASUREMENT,
@@ -267,7 +265,7 @@ LHT65_SENSORS = (
     LHT65SensorDescription(
         key="illuminance",
         translation_key="illuminance",
-        modes=((LHT65, (5,)), (LHT65N, (5,))),
+        modes=(5,),
         device_class=SensorDeviceClass.ILLUMINANCE,
         native_unit_of_measurement=LIGHT_LUX,
         state_class=SensorStateClass.MEASUREMENT,
@@ -277,7 +275,7 @@ LHT65_SENSORS = (
     LHT65SensorDescription(
         key="external_voltage",
         translation_key="external_voltage",
-        modes=((LHT65, (6,)), (LHT65N, (6,))),
+        modes=(6,),
         device_class=SensorDeviceClass.VOLTAGE,
         native_unit_of_measurement=UnitOfElectricPotential.VOLT,
         state_class=SensorStateClass.MEASUREMENT,
@@ -287,7 +285,7 @@ LHT65_SENSORS = (
     LHT65SensorDescription(
         key="external_count",
         translation_key="external_count",
-        modes=((LHT65, (7, 8)), (LHT65N, (4, 7, 8))),
+        modes=(4, 7, 8),
         state_class=SensorStateClass.TOTAL_INCREASING,
         entity_registry_enabled_default=False,
         value_fn=lambda device: device.external_count,
@@ -295,8 +293,8 @@ LHT65_SENSORS = (
 )
 
 
-class LHT65Sensor(LoRaWANEntity[DraginoDevice], SensorEntity):
-    """Represent an LHT65 measurement."""
+class LHT65Sensor(LoRaWANEntity[LHT65N], SensorEntity):
+    """Represent an LHT65N measurement."""
 
     coordinator: DraginoCoordinator
     entity_description: LHT65SensorDescription
@@ -309,24 +307,14 @@ class LHT65Sensor(LoRaWANEntity[DraginoDevice], SensorEntity):
     @property
     @override
     def available(self) -> bool:
-        device = self.device
-        if TYPE_CHECKING:
-            assert isinstance(device, (LHT65, LHT65N))
-        modes = dict(self.entity_description.modes).get(type(device))
-        mode = (
-            device.external_sensor_mode
-            if isinstance(device, LHT65)
-            else device.external_sensor_type
-        )
+        modes = self.entity_description.modes
+        mode = self.device.external_sensor_type
         return super().available and (modes is None or mode is None or mode in modes)
 
     @property
     @override
     def native_value(self) -> float | int | None:
-        device = self.device
-        if TYPE_CHECKING:
-            assert isinstance(device, (LHT65, LHT65N))
-        return self.entity_description.value_fn(device)
+        return self.entity_description.value_fn(self.device)
 
 
 @dataclass(frozen=True, kw_only=True)

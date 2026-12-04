@@ -4,7 +4,15 @@ from collections.abc import Callable
 
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.components.number import NumberMode
-from homeassistant.const import EntityCategory, UnitOfTime
+from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
+from homeassistant.const import (
+    LIGHT_LUX,
+    PERCENTAGE,
+    EntityCategory,
+    UnitOfElectricPotential,
+    UnitOfTemperature,
+    UnitOfTime,
+)
 
 from dragino_lorawan import LHT65
 
@@ -35,92 +43,158 @@ def _modes(*modes: int) -> Callable[[LHT65], bool]:
 
 
 SPECS = (
-    *(
-        BinarySpec(
-            key=key,
-            translation_key=key,
-            name=name,
-            value=value,
-            supported=supported,
-            entity_category=EntityCategory.DIAGNOSTIC,
-            entity_registry_enabled_default=False,
-            device_class=(
-                BinarySensorDeviceClass.PROBLEM
-                if key == "external_sensor_disconnected"
-                else None
-            ),
-        )
-        for key, name, value, supported in (
-            ("external_input", "External input", lambda d: d.external_input, _modes(4)),
-            (
-                "external_interrupt",
-                "External interrupt",
-                lambda d: d.external_interrupt,
-                _modes(4),
-            ),
-            (
-                "external_sensor_disconnected",
-                "External sensor disconnected",
-                lambda d: d.external_sensor_disconnected,
-                None,
-            ),
-            (
-                "time_sync_succeeded",
-                "Time synchronization succeeded",
-                lambda d: d.time_sync_succeeded,
-                _modes(9),
-            ),
-            (
-                "time_sync_requested",
-                "Time synchronization requested",
-                lambda d: d.time_sync_requested,
-                _modes(9),
-            ),
-            (
-                "supports_external_modes",
-                "Supports external modes",
-                lambda d: d.supports_external_modes,
-                None,
-            ),
-            (
-                "supports_extended_external_modes",
-                "Supports extended external modes",
-                lambda d: d.supports_extended_external_modes,
-                None,
-            ),
-        )
+    SensorSpec(
+        key="temperature",
+        translation_key="temperature",
+        name="Temperature",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        value=lambda d: d.temperature,
     ),
-    *(
-        SensorSpec(
-            key=key,
-            translation_key=key,
-            name=name,
-            value=value,
-            supported=supported,
-            entity_category=EntityCategory.DIAGNOSTIC,
-            # The reported external sensor mode is this model's work mode.
-            entity_registry_enabled_default=key == "reported_external_sensor_mode",
-        )
-        for key, name, value, supported in (
-            (
-                "reported_battery_status",
-                "Reported battery status",
-                lambda d: d.reported_battery_status,
-                None,
-            ),
-            (
-                "reported_external_sensor_mode",
-                "Reported external sensor mode",
-                lambda d: d.external_sensor_mode,
-                None,
-            ),
-            (
-                "device_time_seconds",
-                "Device time seconds",
-                lambda d: d.device_time_seconds,
-                _modes(9),
-            ),
-        )
+    SensorSpec(
+        key="humidity",
+        translation_key="humidity",
+        name="Humidity",
+        device_class=SensorDeviceClass.HUMIDITY,
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        value=lambda d: d.humidity,
+    ),
+    SensorSpec(
+        key="external_temperature",
+        translation_key="external_temperature",
+        name="External temperature",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        value=lambda d: d.external_temperature,
+        supported=_modes(1, 9),
+    ),
+    SensorSpec(
+        key="illuminance",
+        translation_key="illuminance",
+        name="Illuminance",
+        device_class=SensorDeviceClass.ILLUMINANCE,
+        native_unit_of_measurement=LIGHT_LUX,
+        state_class=SensorStateClass.MEASUREMENT,
+        value=lambda d: d.illuminance,
+        supported=_modes(5),
+        entity_registry_enabled_default=False,
+    ),
+    SensorSpec(
+        key="external_voltage",
+        translation_key="external_voltage",
+        name="External voltage",
+        device_class=SensorDeviceClass.VOLTAGE,
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        state_class=SensorStateClass.MEASUREMENT,
+        value=lambda d: d.external_voltage,
+        supported=_modes(6),
+        entity_registry_enabled_default=False,
+    ),
+    SensorSpec(
+        key="external_count",
+        translation_key="external_count",
+        name="External count",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        value=lambda d: d.external_count,
+        supported=_modes(7, 8),
+        entity_registry_enabled_default=False,
+    ),
+    SensorSpec(
+        key="battery_voltage",
+        translation_key="battery_voltage",
+        name="Battery voltage",
+        device_class=SensorDeviceClass.VOLTAGE,
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        state_class=SensorStateClass.MEASUREMENT,
+        value=lambda d: d.battery_voltage,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    SensorSpec(
+        key="reported_external_sensor_mode",
+        translation_key="reported_external_sensor_mode",
+        name="Reported external sensor mode",
+        value=lambda d: d.external_sensor_mode,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    SensorSpec(
+        key="reported_battery_status",
+        translation_key="reported_battery_status",
+        name="Reported battery status",
+        value=lambda d: d.reported_battery_status,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+    SensorSpec(
+        key="device_time_seconds",
+        translation_key="device_time_seconds",
+        name="Device time seconds",
+        value=lambda d: d.device_time_seconds,
+        supported=_modes(9),
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+    BinarySpec(
+        key="external_sensor_disconnected",
+        translation_key="external_sensor_disconnected",
+        name="External sensor disconnected",
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        value=lambda d: d.external_sensor_disconnected,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    BinarySpec(
+        key="external_input",
+        translation_key="external_input",
+        name="External input",
+        value=lambda d: d.external_input,
+        supported=_modes(4),
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+    BinarySpec(
+        key="external_interrupt",
+        translation_key="external_interrupt",
+        name="External interrupt",
+        value=lambda d: d.external_interrupt,
+        supported=_modes(4),
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+    BinarySpec(
+        key="time_sync_succeeded",
+        translation_key="time_sync_succeeded",
+        name="Time synchronization succeeded",
+        value=lambda d: d.time_sync_succeeded,
+        supported=_modes(9),
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+    BinarySpec(
+        key="time_sync_requested",
+        translation_key="time_sync_requested",
+        name="Time synchronization requested",
+        value=lambda d: d.time_sync_requested,
+        supported=_modes(9),
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+    BinarySpec(
+        key="supports_external_modes",
+        translation_key="supports_external_modes",
+        name="Supports external modes",
+        value=lambda d: d.supports_external_modes,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+    BinarySpec(
+        key="supports_extended_external_modes",
+        translation_key="supports_extended_external_modes",
+        name="Supports extended external modes",
+        value=lambda d: d.supports_extended_external_modes,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     NumberSpec(
         key="reporting_interval",
