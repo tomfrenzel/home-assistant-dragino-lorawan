@@ -12,14 +12,12 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import (
-    LIGHT_LUX,
     PERCENTAGE,
     SIGNAL_STRENGTH_DECIBELS,
     SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
     EntityCategory,
     UnitOfElectricCurrent,
     UnitOfElectricPotential,
-    UnitOfTemperature,
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceInfo
@@ -136,15 +134,7 @@ async def async_setup_entry(
                     )
                 ]
             )
-        if isinstance(coordinator.data, LHT65N):
-            async_add_entities(
-                LHT65Sensor(coordinator, description) for description in LHT65_SENSORS
-            )
-            async_add_entities(
-                ModelSensor(coordinator, description) for description in LHT65N_SENSORS
-            )
-
-        elif isinstance(coordinator.data, LT22222L):
+        if isinstance(coordinator.data, LT22222L):
             async_add_entities([LT22222FirmwareSensor(coordinator)])
 
     entry.async_on_unload(entry.runtime_data.subscribe_coordinator_added(added))
@@ -216,156 +206,6 @@ class DeviceSensor(LoRaWANEntity[DraginoDevice], SensorEntity):
     @override
     def native_value(self) -> float | None:
         return self.entity_description.value_fn(self.device)
-
-
-@dataclass(frozen=True, kw_only=True)
-class LHT65SensorDescription(SensorEntityDescription):
-    """Describe a value supplied by the LHT65 model."""
-
-    value_fn: Callable[[LHT65N], float | int | None]
-    modes: tuple[int, ...] | None = None
-
-
-LHT65_SENSORS = (
-    LHT65SensorDescription(
-        key="temperature",
-        translation_key="temperature",
-        device_class=SensorDeviceClass.TEMPERATURE,
-        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
-        state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda device: device.temperature,
-    ),
-    LHT65SensorDescription(
-        key="humidity",
-        translation_key="humidity",
-        device_class=SensorDeviceClass.HUMIDITY,
-        native_unit_of_measurement=PERCENTAGE,
-        state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda device: device.humidity,
-    ),
-    LHT65SensorDescription(
-        key="battery_voltage",
-        entity_registry_enabled_default=False,
-        entity_category=EntityCategory.DIAGNOSTIC,
-        translation_key="battery_voltage",
-        device_class=SensorDeviceClass.VOLTAGE,
-        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
-        state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda device: device.battery_voltage,
-    ),
-    LHT65SensorDescription(
-        key="external_temperature",
-        translation_key="external_temperature",
-        modes=(1, 2, 9, 10, 11),
-        device_class=SensorDeviceClass.TEMPERATURE,
-        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
-        state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda device: device.external_temperature,
-    ),
-    LHT65SensorDescription(
-        key="illuminance",
-        translation_key="illuminance",
-        modes=(5,),
-        device_class=SensorDeviceClass.ILLUMINANCE,
-        native_unit_of_measurement=LIGHT_LUX,
-        state_class=SensorStateClass.MEASUREMENT,
-        entity_registry_enabled_default=False,
-        value_fn=lambda device: device.illuminance,
-    ),
-    LHT65SensorDescription(
-        key="external_voltage",
-        translation_key="external_voltage",
-        modes=(6,),
-        device_class=SensorDeviceClass.VOLTAGE,
-        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
-        state_class=SensorStateClass.MEASUREMENT,
-        entity_registry_enabled_default=False,
-        value_fn=lambda device: device.external_voltage,
-    ),
-    LHT65SensorDescription(
-        key="external_count",
-        translation_key="external_count",
-        modes=(4, 7, 8),
-        state_class=SensorStateClass.TOTAL_INCREASING,
-        entity_registry_enabled_default=False,
-        value_fn=lambda device: device.external_count,
-    ),
-)
-
-
-class LHT65Sensor(LoRaWANEntity[LHT65N], SensorEntity):
-    """Represent an LHT65N measurement."""
-
-    coordinator: DraginoCoordinator
-    entity_description: LHT65SensorDescription
-
-    @property
-    @override
-    def device_info(self) -> DeviceInfo:
-        return self.coordinator.device_info
-
-    @property
-    @override
-    def available(self) -> bool:
-        modes = self.entity_description.modes
-        mode = self.device.external_sensor_type
-        return super().available and (modes is None or mode is None or mode in modes)
-
-    @property
-    @override
-    def native_value(self) -> float | int | None:
-        return self.entity_description.value_fn(self.device)
-
-
-@dataclass(frozen=True, kw_only=True)
-class ModelSensorDescription[DeviceT: DraginoDevice](SensorEntityDescription):
-    """Describe a value supplied by one model."""
-
-    value_fn: Callable[[DeviceT], str | float | int | None]
-    supported_fn: Callable[[DeviceT], bool] | None = None
-
-
-class ModelSensor[DeviceT: DraginoDevice](LoRaWANEntity[DeviceT], SensorEntity):
-    """Represent a model-specific measurement."""
-
-    coordinator: DraginoCoordinator
-    entity_description: ModelSensorDescription[DeviceT]
-
-    @property
-    @override
-    def device_info(self) -> DeviceInfo:
-        return self.coordinator.device_info
-
-    @property
-    @override
-    def available(self) -> bool:
-        supported = self.entity_description.supported_fn
-        return super().available and (supported is None or supported(self.device))
-
-    @property
-    @override
-    def native_value(self) -> str | float | int | None:
-        return self.entity_description.value_fn(self.device)
-
-
-LHT65N_SENSORS: tuple[ModelSensorDescription[LHT65N], ...] = (
-    ModelSensorDescription(
-        key="external_humidity",
-        translation_key="external_humidity",
-        device_class=SensorDeviceClass.HUMIDITY,
-        native_unit_of_measurement=PERCENTAGE,
-        state_class=SensorStateClass.MEASUREMENT,
-        entity_registry_enabled_default=False,
-        value_fn=lambda device: device.external_humidity,
-        supported_fn=lambda device: device.external_sensor_type in (None, 11),
-    ),
-    ModelSensorDescription(
-        key="firmware_version",
-        translation_key="firmware_version",
-        entity_category=EntityCategory.DIAGNOSTIC,
-        value_fn=lambda device: device.firmware_version,
-    ),
-)
 
 
 class DraginoBattery(LoRaWANEntity[DraginoDevice], SensorEntity):
