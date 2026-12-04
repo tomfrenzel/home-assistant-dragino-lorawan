@@ -12,7 +12,9 @@ from custom_components.dragino_lorawan.catalog import CATALOGS  # noqa: E402
 from custom_components.dragino_lorawan.model_entities import (  # noqa: E402
     BinarySpec,
     ButtonSpec,
+    EventSpec,
     NumberSpec,
+    OutputSpec,
     SelectSpec,
     SensorSpec,
     SwitchSpec,
@@ -36,6 +38,8 @@ def main() -> None:
         (SwitchSpec, "switch"),
         (SelectSpec, "select"),
         (ButtonSpec, "button"),
+        (OutputSpec, "switch"),
+        (EventSpec, "event"),
     )
     stale: list[str] = []
     for path in paths:

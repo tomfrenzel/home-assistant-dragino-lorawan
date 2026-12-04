@@ -12,6 +12,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from dragino_lorawan import LDDS75, LSE01
 
 from . import DraginoConfigEntry
+from .catalog import async_setup_catalog
 from .coordinator import DraginoCoordinator
 
 PARALLEL_UPDATES = 0
@@ -29,6 +30,7 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up Dragino events."""
+    async_setup_catalog(entry, async_add_entities, "event")
 
     @callback
     def added(coordinator: DraginoCoordinator) -> None:

@@ -3,6 +3,7 @@
 from asyncio import timeout
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from datetime import datetime
 import math
 from typing import Any, cast, override
 
@@ -11,6 +12,7 @@ from homeassistant.components.binary_sensor import (
     BinarySensorEntityDescription,
 )
 from homeassistant.components.button import ButtonEntity, ButtonEntityDescription
+from homeassistant.components.event import EventEntity, EventEntityDescription
 from homeassistant.components.lorawan import LoRaWANEntity
 from homeassistant.components.number import NumberEntity, NumberEntityDescription
 from homeassistant.components.select import SelectEntity, SelectEntityDescription
@@ -20,6 +22,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.components.switch import SwitchEntity, SwitchEntityDescription
+from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.restore_state import ExtraStoredData, RestoreEntity
@@ -93,6 +96,33 @@ class ButtonSpec[T: DraginoDevice](ButtonEntityDescription):
 
     command: Callable[[T], Awaitable[None]]
     supported: Callable[[T], bool] | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
+class OutputSpec[T: DraginoDevice](SwitchEntityDescription):
+    """An output whose command waits for the device acknowledgement."""
+
+    command: Callable[[T, bool], Awaitable[None]]
+    value: Callable[[T], bool | None]
+
+
+@dataclass(frozen=True, kw_only=True)
+class EventSpec[T: DraginoDevice](EventEntityDescription):
+    """Fire once for each newly reported occurrence."""
+
+    occurred_at: Callable[[T], datetime | None]
+
+
+type Spec[T: DraginoDevice] = (
+    SensorSpec[T]
+    | BinarySpec[T]
+    | NumberSpec[T]
+    | SwitchSpec[T]
+    | SelectSpec[T]
+    | ButtonSpec[T]
+    | OutputSpec[T]
+    | EventSpec[T]
+)
 
 
 class ModelEntity[T: DraginoDevice](LoRaWANEntity[T]):
@@ -288,17 +318,61 @@ class CommandButton[T: DraginoDevice](CommandEntity[T], ButtonEntity):
         await self._send(self.entity_description.command(self.device))
 
 
+class AcknowledgedOutput[T: DraginoDevice](ModelEntity[T], SwitchEntity):
+    """Wait for the acknowledgement; state follows telemetry only."""
+
+    entity_description: OutputSpec[T]
+
+    @property
+    @override
+    def is_on(self) -> bool | None:
+        return self.entity_description.value(self.device)
+
+    @override
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        await self._async_set(True)
+
+    @override
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        await self._async_set(False)
+
+    async def _async_set(self, on: bool) -> None:
+        try:
+            async with timeout(30):
+                await self.entity_description.command(self.device, on)
+        except TimeoutError as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="command_timeout"
+            ) from err
+        except (ConnectionUnavailable, DownlinkError) as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="command_failed"
+            ) from err
+
+
+class ReportedEvent[T: DraginoDevice](ModelEntity[T], EventEntity):
+    """Fire only for occurrences reported after the entity was created."""
+
+    entity_description: EventSpec[T]
+
+    def __init__(self, coordinator: DraginoCoordinator, spec: EventSpec[T]) -> None:
+        """Remember the last occurrence so only new ones fire."""
+        super().__init__(coordinator, spec)
+        self._occurred_at = spec.occurred_at(self.device)
+
+    @callback
+    @override
+    def _handle_coordinator_update(self) -> None:
+        occurred_at = self.entity_description.occurred_at(self.device)
+        if occurred_at is not None and occurred_at != self._occurred_at:
+            self._occurred_at = occurred_at
+            self._trigger_event(self.entity_description.event_types[0])
+        super()._handle_coordinator_update()
+
+
 def create_entities[T: DraginoDevice](
     coordinator: DraginoCoordinator,
-    specs: tuple[
-        SensorSpec[T]
-        | BinarySpec[T]
-        | NumberSpec[T]
-        | SwitchSpec[T]
-        | SelectSpec[T]
-        | ButtonSpec[T],
-        ...,
-    ],
+    specs: tuple[Spec[T], ...],
     platform: str,
 ) -> list[ModelEntity[T]]:
     """Create only the requested platform's entities."""
@@ -312,8 +386,12 @@ def create_entities[T: DraginoDevice](
             entities.append(ConfigurationNumber(coordinator, spec))
         elif platform == "switch" and isinstance(spec, SwitchSpec):
             entities.append(ConfigurationSwitch(coordinator, spec))
+        elif platform == "switch" and isinstance(spec, OutputSpec):
+            entities.append(AcknowledgedOutput(coordinator, spec))
         elif platform == "select" and isinstance(spec, SelectSpec):
             entities.append(ConfigurationSelect(coordinator, spec))
         elif platform == "button" and isinstance(spec, ButtonSpec):
             entities.append(CommandButton(coordinator, spec))
+        elif platform == "event" and isinstance(spec, EventSpec):
+            entities.append(ReportedEvent(coordinator, spec))
     return entities
