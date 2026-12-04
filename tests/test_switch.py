@@ -134,7 +134,7 @@ async def test_timeout(hass: HomeAssistant) -> None:
     """Stop waiting when no acknowledgement arrives."""
     with (
         patch(
-            "custom_components.dragino_lorawan.switch.timeout",
+            "custom_components.dragino_lorawan.model_entities.timeout",
             return_value=asyncio.timeout(0),
         ),
         pytest.raises(HomeAssistantError, match="Timed out"),
