@@ -95,8 +95,12 @@ async def test_reported_diagnostics(
         == "3"
     )
     assert (
-        hass.states.get(entity_id("binary_sensor", "external_input")).state == "unknown"
+        hass.states.get(entity_id("binary_sensor", "external_input")).state
+        == "unavailable"
     )
+    for key in ("external_temperature", "external_count", "device_time_seconds"):
+        assert hass.states.get(entity_id("sensor", key)).state == "unavailable"
+    assert hass.states.get(entity_id("sensor", "temperature")).state != "unavailable"
     assert (
         hass.states.get(entity_id("binary_sensor", "supports_external_modes")).state
         == "on"

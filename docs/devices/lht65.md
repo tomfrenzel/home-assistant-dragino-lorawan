@@ -7,7 +7,10 @@ its key as its translation key and unique-ID suffix.
 
 ## Live data and reported configuration
 
-Unknown or inapplicable values remain unknown, never zero or false.
+Unknown values remain unknown, never zero or false. Once an external sensor
+mode is observed, probe readings that mode does not supply (for example
+external temperature outside modes 1/9 or the interrupt inputs outside mode 4)
+are unavailable.
 Supplementary diagnostics are disabled by default. Raw selectors and flags are
 not interpreted as undocumented configuration or alarms.
 

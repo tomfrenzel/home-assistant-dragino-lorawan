@@ -251,6 +251,7 @@ class LHT65SensorDescription(SensorEntityDescription):
     """Describe a value supplied by the LHT65 model."""
 
     value_fn: Callable[[LHT65 | LHT65N], float | int | None]
+    modes: tuple[tuple[type, tuple[int, ...]], ...] = ()
 
 
 LHT65_SENSORS = (
@@ -283,6 +284,7 @@ LHT65_SENSORS = (
     LHT65SensorDescription(
         key="external_temperature",
         translation_key="external_temperature",
+        modes=((LHT65, (1, 9)),),
         device_class=SensorDeviceClass.TEMPERATURE,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         state_class=SensorStateClass.MEASUREMENT,
@@ -291,6 +293,7 @@ LHT65_SENSORS = (
     LHT65SensorDescription(
         key="illuminance",
         translation_key="illuminance",
+        modes=((LHT65, (5,)),),
         device_class=SensorDeviceClass.ILLUMINANCE,
         native_unit_of_measurement=LIGHT_LUX,
         state_class=SensorStateClass.MEASUREMENT,
@@ -300,6 +303,7 @@ LHT65_SENSORS = (
     LHT65SensorDescription(
         key="external_voltage",
         translation_key="external_voltage",
+        modes=((LHT65, (6,)),),
         device_class=SensorDeviceClass.VOLTAGE,
         native_unit_of_measurement=UnitOfElectricPotential.VOLT,
         state_class=SensorStateClass.MEASUREMENT,
@@ -309,6 +313,7 @@ LHT65_SENSORS = (
     LHT65SensorDescription(
         key="external_count",
         translation_key="external_count",
+        modes=((LHT65, (7, 8)),),
         state_class=SensorStateClass.TOTAL_INCREASING,
         entity_registry_enabled_default=False,
         value_fn=lambda device: device.external_count,
@@ -326,6 +331,20 @@ class LHT65Sensor(LoRaWANEntity[DraginoDevice], SensorEntity):
     @override
     def device_info(self) -> DeviceInfo:
         return self.coordinator.device_info
+
+    @property
+    @override
+    def available(self) -> bool:
+        device = self.device
+        if TYPE_CHECKING:
+            assert isinstance(device, (LHT65, LHT65N))
+        modes = dict(self.entity_description.modes).get(type(device))
+        mode = (
+            device.external_sensor_mode
+            if isinstance(device, LHT65)
+            else device.external_sensor_type
+        )
+        return super().available and (modes is None or mode is None or mode in modes)
 
     @property
     @override
