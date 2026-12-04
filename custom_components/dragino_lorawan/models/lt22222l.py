@@ -40,7 +40,7 @@ SPECS = (
             name=name,
             value=value,
             entity_category=EntityCategory.DIAGNOSTIC,
-            entity_registry_enabled_default=False,
+            entity_registry_enabled_default=key == "reported_work_mode",
         )
         for key, name, value in (
             ("reported_work_mode", "Reported work mode", lambda d: d.mode),
