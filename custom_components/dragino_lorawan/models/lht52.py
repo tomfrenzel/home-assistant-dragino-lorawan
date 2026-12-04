@@ -16,6 +16,7 @@ SPECS: tuple[
         translation_key="external_sensor_type",
         name="External sensor type",
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
         value=lambda device: device.external_sensor_type,
     ),
     SensorSpec(
@@ -23,6 +24,7 @@ SPECS: tuple[
         translation_key="external_sensor_raw",
         name="External sensor raw value",
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
         value=lambda device: device.external_sensor_raw,
     ),
     SensorSpec(
@@ -30,6 +32,7 @@ SPECS: tuple[
         translation_key="device_time_seconds",
         name="Device sampling time",
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
         native_unit_of_measurement=UnitOfTime.SECONDS,
         value=lambda device: device.device_time_seconds,
     ),
@@ -38,6 +41,7 @@ SPECS: tuple[
         translation_key="external_sensor_id",
         name="External sensor ID",
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
         value=lambda device: device.external_sensor_id,
     ),
     SensorSpec(
@@ -45,6 +49,7 @@ SPECS: tuple[
         translation_key="sensor_model",
         name="Sensor model identifier",
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
         value=lambda device: device.sensor_model,
     ),
     SensorSpec(
@@ -52,6 +57,7 @@ SPECS: tuple[
         translation_key="frequency_band",
         name="Frequency band identifier",
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
         value=lambda device: device.frequency_band,
     ),
     SensorSpec(
@@ -59,6 +65,7 @@ SPECS: tuple[
         translation_key="sub_band",
         name="Sub-band identifier",
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
         value=lambda device: device.sub_band,
     ),
     NumberSpec(
