@@ -31,9 +31,12 @@ keys equal to their entity keys.
 | Inherited identity, descriptor, values, metadata, lifecycle/listener and transport properties | Integration infrastructure, not additional measurements |
 | `value_received_at(name)`, `metadata_received_at(name)` | Library freshness bookkeeping, not command confirmation or device measurement time; no separate entities |
 
-Unknown/inapplicable readings remain unknown. Mode changes clear unrelated
-measurements through the library. Counter reset and rollover are not silently
-corrected.
+Unknown readings remain unknown. Once a live work mode is observed, readings
+that mode does not supply (for example the MOD1 contact, alarm and pulse count
+in MOD3, or the PA8/PA4/PB15 counters outside MOD2) are unavailable rather than
+unknown. Entities stay registered so history and entity IDs survive mode
+changes. Mode changes clear unrelated measurements through the library. Counter
+reset and rollover are not silently corrected.
 
 ## Public application-command inventory
 

@@ -110,8 +110,8 @@ async def test_entities(
         "sensor.garden_pulse_count": "2",
         "sensor.garden_last_event_duration": "60",
         "sensor.garden_work_mode": "cpl01",
-        "sensor.garden_pa8_pulse_count": "unknown",
-        "binary_sensor.garden_pa8_contact": "unknown",
+        "sensor.garden_pa8_pulse_count": "unavailable",
+        "binary_sensor.garden_pa8_contact": "unavailable",
     }.items():
         assert hass.states.get(entity_id).state == expected
     assert (
@@ -140,9 +140,9 @@ async def test_entities(
     await hass.async_block_till_done()
     assert hass.states.get("sensor.garden_work_mode").state == "cpl03"
     for name in ("pulse_count", "last_event_duration"):
-        assert hass.states.get(f"sensor.garden_{name}").state == "unknown"
-    assert hass.states.get("binary_sensor.garden_opening").state == "unknown"
-    assert hass.states.get("binary_sensor.garden_contact_alarm").state == "unknown"
+        assert hass.states.get(f"sensor.garden_{name}").state == "unavailable"
+    assert hass.states.get("binary_sensor.garden_opening").state == "unavailable"
+    assert hass.states.get("binary_sensor.garden_contact_alarm").state == "unavailable"
     assert hass.states.get("sensor.garden_pa8_pulse_count").state == "8388608"
     assert hass.states.get("sensor.garden_pa4_pulse_count").state == "16777215"
     assert hass.states.get("sensor.garden_pb15_pulse_count").state == "66051"
@@ -159,7 +159,8 @@ async def test_entities(
     )
     await hass.async_block_till_done()
     assert hass.states.get("sensor.garden_work_mode").state == "interrupt"
-    assert hass.states.get("sensor.garden_pa8_pulse_count").state == "unknown"
+    assert hass.states.get("sensor.garden_pa8_pulse_count").state == "unavailable"
+    assert hass.states.get("binary_sensor.garden_opening").state == "unavailable"
     for pin, expected in (("pa8", "off"), ("pa4", "on"), ("pb15", "off")):
         assert hass.states.get(f"binary_sensor.garden_{pin}_contact").state == expected
     metadata = next(
@@ -363,7 +364,7 @@ async def test_all_mode_transitions(
         await hass.async_block_till_done()
         assert hass.states.get(entity_id("work_mode")).state == mode
         assert hass.states.get(entity_id(key)).state == expected
-    assert hass.states.get(entity_id(LIVE_MODES[old_mode][2])).state == "unknown"
+    assert hass.states.get(entity_id(LIVE_MODES[old_mode][2])).state == "unavailable"
 
     # A newer diagnostic and a delayed old measurement cannot restore the old mode.
     mock_connection.emit(
@@ -385,4 +386,4 @@ async def test_all_mode_transitions(
     )
     await hass.async_block_till_done()
     assert hass.states.get(entity_id("work_mode")).state == new_mode
-    assert hass.states.get(entity_id(LIVE_MODES[old_mode][2])).state == "unknown"
+    assert hass.states.get(entity_id(LIVE_MODES[old_mode][2])).state == "unavailable"

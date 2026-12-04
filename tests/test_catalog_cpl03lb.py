@@ -104,7 +104,8 @@ async def test_reported_fields(
         == "on"
     )
     assert (
-        hass.states.get(_entity(hass, "sensor", "pa8_to_pa4_count")).state == "unknown"
+        hass.states.get(_entity(hass, "sensor", "pa8_to_pa4_count")).state
+        == "unavailable"
     )
     assert (
         hass.states.get(_entity(hass, "binary_sensor", "pa8_triggered")).state == "on"

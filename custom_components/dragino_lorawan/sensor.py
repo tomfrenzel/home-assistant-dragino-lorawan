@@ -563,6 +563,7 @@ class CPL03LBSensorDescription(SensorEntityDescription):
     """Describe a pulse-contact measurement."""
 
     value_fn: Callable[[CPL03LB], str | float | int | None]
+    modes: tuple[str, ...] | None = None
 
 
 CPL03LB_SENSORS = (
@@ -598,6 +599,7 @@ CPL03LB_SENSORS = (
         entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
         value_fn=lambda device: device.last_duration,
+        modes=("cpl01",),
     ),
     *(
         CPL03LBSensorDescription(
@@ -607,12 +609,13 @@ CPL03LB_SENSORS = (
             entity_category=EntityCategory.DIAGNOSTIC,
             entity_registry_enabled_default=False,
             value_fn=value_fn,
+            modes=modes,
         )
-        for key, value_fn in (
-            ("pulse_count", lambda device: device.pulse_count),
-            ("pa8_count", lambda device: device.pa8_count),
-            ("pa4_count", lambda device: device.pa4_count),
-            ("pb15_count", lambda device: device.pb15_count),
+        for key, value_fn, modes in (
+            ("pulse_count", lambda device: device.pulse_count, ("cpl01",)),
+            ("pa8_count", lambda device: device.pa8_count, ("cpl03",)),
+            ("pa4_count", lambda device: device.pa4_count, ("cpl03",)),
+            ("pb15_count", lambda device: device.pb15_count, ("cpl03",)),
         )
     ),
 )
@@ -628,6 +631,13 @@ class CPL03LBSensor(LoRaWANEntity[CPL03LB], SensorEntity):
     @override
     def device_info(self) -> DeviceInfo:
         return self.coordinator.device_info
+
+    @property
+    @override
+    def available(self) -> bool:
+        modes = self.entity_description.modes
+        mode = self.device.work_mode
+        return super().available and (modes is None or mode is None or mode in modes)
 
     @property
     @override

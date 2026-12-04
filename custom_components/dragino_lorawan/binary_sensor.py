@@ -178,6 +178,7 @@ class CPL03LBBinarySensorDescription(BinarySensorEntityDescription):
     """Describe a dry-contact level or alarm."""
 
     value_fn: Callable[[CPL03LB], bool | None]
+    modes: tuple[str, ...]
 
 
 CPL03LB_BINARY_SENSORS = (
@@ -186,12 +187,14 @@ CPL03LB_BINARY_SENSORS = (
         translation_key="contact_open",
         device_class=BinarySensorDeviceClass.OPENING,
         value_fn=lambda device: device.contact_open,
+        modes=("cpl01",),
     ),
     CPL03LBBinarySensorDescription(
         key="alarm",
         translation_key="contact_alarm",
         device_class=BinarySensorDeviceClass.PROBLEM,
         value_fn=lambda device: device.alarm,
+        modes=("cpl01",),
     ),
     *(
         CPL03LBBinarySensorDescription(
@@ -199,6 +202,7 @@ CPL03LB_BINARY_SENSORS = (
             translation_key=key,
             device_class=BinarySensorDeviceClass.OPENING,
             value_fn=value_fn,
+            modes=("interrupt",),
         )
         for key, value_fn in (
             ("pa8_open", lambda device: device.pa8_open),
@@ -219,6 +223,14 @@ class CPL03LBBinarySensor(LoRaWANEntity[CPL03LB], BinarySensorEntity):
     @override
     def device_info(self) -> DeviceInfo:
         return self.coordinator.device_info
+
+    @property
+    @override
+    def available(self) -> bool:
+        mode = self.device.work_mode
+        return super().available and (
+            mode is None or mode in self.entity_description.modes
+        )
 
     @property
     @override

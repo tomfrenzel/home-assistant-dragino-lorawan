@@ -1,5 +1,7 @@
 """CPL03-LB reported diagnostics and conservatively mapped commands."""
 
+from collections.abc import Callable
+
 from homeassistant.components.sensor import SensorStateClass
 from homeassistant.const import EntityCategory, UnitOfTime
 
@@ -12,6 +14,7 @@ from ..model_entities import (
     SelectSpec,
     SensorSpec,
     SwitchSpec,
+    observed_mode_in,
 )
 
 DEVICE_TYPE = CPL03LB
@@ -38,6 +41,11 @@ async def _set_timeout(device: CPL03LB, seconds: int) -> None:
     await device.async_set_timeout_alarm(monitored_open, seconds)
 
 
+def _modes(*modes: str) -> Callable[[CPL03LB], bool]:
+    """Live fields apply only to the observed work modes that supply them."""
+    return observed_mode_in(lambda d: d.work_mode, *modes)
+
+
 SPECS = (
     SensorSpec[CPL03LB](
         key="pa8_to_pa4_count",
@@ -46,6 +54,7 @@ SPECS = (
         value=lambda d: d.pa8_to_pa4_count,
         state_class=SensorStateClass.TOTAL_INCREASING,
         cumulative=lambda d: d.counts_are_cumulative,
+        supported=_modes("people"),
     ),
     SensorSpec[CPL03LB](
         key="pa4_to_pa8_count",
@@ -54,6 +63,7 @@ SPECS = (
         value=lambda d: d.pa4_to_pa8_count,
         state_class=SensorStateClass.TOTAL_INCREASING,
         cumulative=lambda d: d.counts_are_cumulative,
+        supported=_modes("people"),
     ),
     *(
         SensorSpec[CPL03LB](
@@ -61,40 +71,76 @@ SPECS = (
             name=name,
             translation_key=key,
             value=value,
+            supported=supported,
             entity_category=EntityCategory.DIAGNOSTIC,
         )
-        for key, name, value in (
+        for key, name, value, supported in (
             (
                 "device_time_seconds",
                 "Device time seconds",
                 lambda d: d.device_time_seconds,
+                _modes("cpl01", "people"),
             ),
-            ("calculate_flag", "Calculation flag", lambda d: d.calculate_flag),
-            ("trigger1_mode", "Trigger 1 mode", lambda d: d.trigger1_mode),
-            ("roc_flags", "Report on change flags", lambda d: d.roc_flags),
-            ("roc_byte", "Report on change byte", lambda d: d.roc_byte),
+            (
+                "calculate_flag",
+                "Calculation flag",
+                lambda d: d.calculate_flag,
+                _modes("cpl03", "people"),
+            ),
+            (
+                "trigger1_mode",
+                "Trigger 1 mode",
+                lambda d: d.trigger1_mode,
+                _modes("cpl01"),
+            ),
+            (
+                "roc_flags",
+                "Report on change flags",
+                lambda d: d.roc_flags,
+                _modes("cpl03"),
+            ),
+            (
+                "roc_byte",
+                "Report on change byte",
+                lambda d: d.roc_byte,
+                _modes("cpl03"),
+            ),
             (
                 "interrupt_reserved_hex",
                 "Interrupt reserved bytes",
                 lambda d: d.interrupt_reserved_hex,
+                _modes("interrupt"),
             ),
-            ("sensor_model", "Sensor model identifier", lambda d: d.sensor_model),
-            ("frequency_band", "Frequency band identifier", lambda d: d.frequency_band),
-            ("sub_band", "Sub-band identifier", lambda d: d.sub_band),
+            (
+                "sensor_model",
+                "Sensor model identifier",
+                lambda d: d.sensor_model,
+                None,
+            ),
+            (
+                "frequency_band",
+                "Frequency band identifier",
+                lambda d: d.frequency_band,
+                None,
+            ),
+            ("sub_band", "Sub-band identifier", lambda d: d.sub_band, None),
             (
                 "pa8_trigger_selector",
                 "PA8 trigger selector",
                 lambda d: d.pa8_trigger_selector,
+                None,
             ),
             (
                 "pa4_trigger_selector",
                 "PA4 trigger selector",
                 lambda d: d.pa4_trigger_selector,
+                None,
             ),
             (
                 "pb15_trigger_selector",
                 "PB15 trigger selector",
                 lambda d: d.pb15_trigger_selector,
+                None,
             ),
         )
     ),
@@ -104,37 +150,63 @@ SPECS = (
             name=name,
             translation_key=key,
             value=value,
+            supported=supported,
             entity_category=EntityCategory.DIAGNOSTIC,
         )
-        for key, name, value in (
+        for key, name, value, supported in (
             (
                 "supports_interrupt_mode",
                 "Interrupt mode firmware support",
                 lambda d: d.supports_interrupt_mode,
+                None,
             ),
             (
                 "supports_report_on_change",
                 "Report on change firmware support",
                 lambda d: d.supports_report_on_change,
+                None,
             ),
             (
                 "supports_people_counting",
                 "People counting firmware support",
                 lambda d: d.supports_people_counting,
+                None,
             ),
             (
                 "counts_are_cumulative",
                 "Counts are cumulative",
                 lambda d: d.counts_are_cumulative,
+                _modes("cpl01", "cpl03", "people"),
             ),
-            ("tdc_interval", "Periodic report", lambda d: d.tdc_interval),
-            ("pa8_triggered", "PA8 triggered", lambda d: d.pa8_triggered),
-            ("pa4_triggered", "PA4 triggered", lambda d: d.pa4_triggered),
-            ("pb15_triggered", "PB15 triggered", lambda d: d.pb15_triggered),
+            (
+                "tdc_interval",
+                "Periodic report",
+                lambda d: d.tdc_interval,
+                _modes("cpl01", "cpl03", "people"),
+            ),
+            (
+                "pa8_triggered",
+                "PA8 triggered",
+                lambda d: d.pa8_triggered,
+                _modes("interrupt"),
+            ),
+            (
+                "pa4_triggered",
+                "PA4 triggered",
+                lambda d: d.pa4_triggered,
+                _modes("interrupt"),
+            ),
+            (
+                "pb15_triggered",
+                "PB15 triggered",
+                lambda d: d.pb15_triggered,
+                _modes("interrupt"),
+            ),
             (
                 "timeout_alarm_enabled",
                 "Timeout alarm configured",
                 lambda d: d.timeout_alarm_enabled,
+                None,
             ),
         )
     ),
