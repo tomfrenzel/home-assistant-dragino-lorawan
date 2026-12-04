@@ -75,9 +75,9 @@ async def test_lt22222l_atomic_actions(
         DOMAIN,
         "lt22222l_set_input_trigger",
         {
-            "device_id": setup_lt22222l,
+            "device_id": [setup_lt22222l],
             "channel": 1,
-            "edge": 2,
+            "edge": "both",
             "duration_milliseconds": 20,
         },
         blocking=True,

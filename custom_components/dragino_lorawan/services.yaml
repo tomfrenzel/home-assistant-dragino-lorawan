@@ -88,12 +88,9 @@ lt22222l_set_input_trigger:
       selector:
         select:
           options:
-            - label: Falling
-              value: 0
-            - label: Rising
-              value: 1
-            - label: Both
-              value: 2
+            - falling
+            - rising
+            - both
     duration_milliseconds:
       name: Minimum signal duration
       description: Qualification duration in milliseconds.
@@ -182,7 +179,7 @@ lt22222l_set_digital_output_timed:
           max: 2
           step: 1
           mode: box
-    on:
+    "on":
       required: true
       selector:
         boolean:

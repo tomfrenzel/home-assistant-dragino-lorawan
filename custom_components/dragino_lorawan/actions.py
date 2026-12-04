@@ -38,6 +38,29 @@ def _boolean(value: object) -> bool:
     return value
 
 
+def _input_edge(value: object) -> int:
+    """Translate the action selector's named edge into the library enum."""
+    if isinstance(value, str):
+        try:
+            return {"falling": 0, "rising": 1, "both": 2}[value]
+        except KeyError as err:
+            raise vol.Invalid("Edge must be falling, rising, or both") from err
+    return _integer(0, 2)(value)
+
+
+def _device_id(value: object) -> str:
+    """Require one device from the Home Assistant action target."""
+    if isinstance(value, str):
+        return value
+    if (
+        isinstance(value, (list, tuple))
+        and len(value) == 1
+        and isinstance(value[0], str)
+    ):
+        return value[0]
+    raise vol.Invalid("Select exactly one Dragino device")
+
+
 @dataclass(frozen=True)
 class DeviceAction[T: DraginoDevice]:
     """A device-targeted action with an explicit, typed command."""
@@ -106,7 +129,7 @@ _CPL03LB_ACTIONS = (
         device_type=CPL03LB,
         schema=vol.Schema(
             {
-                _DEVICE_ID: str,
+                _DEVICE_ID: _device_id,
                 vol.Required("channel"): vol.All(_integer(1, 3), vol.In((1, 2, 3))),
                 vol.Required("rising"): _boolean,
                 vol.Required("delay_milliseconds"): _integer(0, 0xFFFF),
@@ -121,7 +144,7 @@ _CPL03LB_ACTIONS = (
         device_type=CPL03LB,
         schema=vol.Schema(
             {
-                _DEVICE_ID: str,
+                _DEVICE_ID: _device_id,
                 vol.Required("enabled"): _boolean,
                 vol.Required("pa8_threshold"): _integer(0, 0xFFFF),
                 vol.Required("pa4_threshold"): _integer(0, 0xFFFF),
@@ -143,9 +166,9 @@ _LT22222L_ACTIONS = (
         device_type=LT22222L,
         schema=vol.Schema(
             {
-                _DEVICE_ID: str,
+                _DEVICE_ID: _device_id,
                 vol.Required("channel"): vol.All(_integer(1, 2), vol.In((1, 2))),
-                vol.Required("edge"): vol.All(_integer(0, 2), vol.In((0, 1, 2))),
+                vol.Required("edge"): _input_edge,
                 vol.Required("duration_milliseconds"): _integer(0, 0xFFFF),
             }
         ),
@@ -158,7 +181,7 @@ _LT22222L_ACTIONS = (
         device_type=LT22222L,
         schema=vol.Schema(
             {
-                _DEVICE_ID: str,
+                _DEVICE_ID: _device_id,
                 vol.Required("current"): _boolean,
                 vol.Required("low1"): _integer(0, 0xFFFF),
                 vol.Required("high1"): _integer(0, 0xFFFF),
@@ -179,7 +202,7 @@ _LT22222L_ACTIONS = (
         device_type=LT22222L,
         schema=vol.Schema(
             {
-                _DEVICE_ID: str,
+                _DEVICE_ID: _device_id,
                 vol.Required("channel"): vol.All(_integer(1, 2), vol.In((1, 2))),
                 vol.Required("on"): _boolean,
                 vol.Required("revert"): _boolean,
@@ -195,7 +218,7 @@ _LT22222L_ACTIONS = (
         device_type=LT22222L,
         schema=vol.Schema(
             {
-                _DEVICE_ID: str,
+                _DEVICE_ID: _device_id,
                 vol.Required("relay1"): _boolean,
                 vol.Required("relay2"): _boolean,
                 vol.Required("revert"): _boolean,
