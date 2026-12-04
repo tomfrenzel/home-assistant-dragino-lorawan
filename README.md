@@ -101,8 +101,8 @@ LDDS75 **Interrupt** events fire when a reading was sent because the
 external interrupt pin triggered (see `AT+INTMOD`), for example from a button or
 reed switch. Scheduled readings and retransmitted older readings do not fire it.
 
-LHT52 external probe temperature and **External probe** connectivity are
-disabled by default. Its readings do not
+LHT52 external probe temperature is disabled by default; **External probe**
+connectivity is enabled. Its readings do not
 include the battery voltage; the firmware version and battery voltage come from
 the port-5 status report the sensor sends after joining and every 12 hours.
 

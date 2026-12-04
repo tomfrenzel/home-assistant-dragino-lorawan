@@ -1,16 +1,85 @@
 """LHT52 reported diagnostics and validated application commands."""
 
-from homeassistant.const import EntityCategory, UnitOfTime
+from homeassistant.components.binary_sensor import BinarySensorDeviceClass
+from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
+from homeassistant.const import (
+    PERCENTAGE,
+    EntityCategory,
+    UnitOfElectricPotential,
+    UnitOfTemperature,
+    UnitOfTime,
+)
 
 from dragino_lorawan import LHT52
 
-from ..model_entities import ButtonSpec, NumberSpec, SensorSpec, SwitchSpec
+from ..model_entities import BinarySpec, ButtonSpec, NumberSpec, SensorSpec, SwitchSpec
 
 DEVICE_TYPE = LHT52
 SPECS: tuple[
-    SensorSpec[LHT52] | NumberSpec[LHT52] | SwitchSpec[LHT52] | ButtonSpec[LHT52],
+    SensorSpec[LHT52]
+    | BinarySpec[LHT52]
+    | NumberSpec[LHT52]
+    | SwitchSpec[LHT52]
+    | ButtonSpec[LHT52],
     ...,
 ] = (
+    SensorSpec(
+        key="temperature",
+        translation_key="temperature",
+        name="Temperature",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        value=lambda device: device.temperature,
+    ),
+    SensorSpec(
+        key="humidity",
+        translation_key="humidity",
+        name="Humidity",
+        device_class=SensorDeviceClass.HUMIDITY,
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        value=lambda device: device.humidity,
+    ),
+    SensorSpec(
+        key="external_temperature",
+        translation_key="external_temperature",
+        name="External temperature",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+        value=lambda device: device.external_temperature,
+    ),
+    BinarySpec(
+        key="external_probe",
+        translation_key="external_probe",
+        name="External probe",
+        device_class=BinarySensorDeviceClass.CONNECTIVITY,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value=lambda device: (
+            None
+            if device.external_sensor_disconnected is None
+            else not device.external_sensor_disconnected
+        ),
+    ),
+    SensorSpec(
+        key="battery_voltage",
+        translation_key="battery_voltage",
+        name="Battery voltage",
+        device_class=SensorDeviceClass.VOLTAGE,
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value=lambda device: device.battery_voltage,
+    ),
+    SensorSpec(
+        key="firmware_version",
+        translation_key="firmware_version",
+        name="Firmware version",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value=lambda device: device.firmware_version,
+    ),
     SensorSpec(
         key="external_sensor_type",
         translation_key="external_sensor_type",

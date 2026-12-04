@@ -159,10 +159,6 @@ async def async_setup_entry(
                 CPL03LBSensor(coordinator, description)
                 for description in CPL03LB_SENSORS
             )
-        elif isinstance(coordinator.data, LHT52):
-            async_add_entities(
-                ModelSensor(coordinator, description) for description in LHT52_SENSORS
-            )
         elif isinstance(coordinator.data, LSE01):
             async_add_entities(
                 ModelSensor(coordinator, description) for description in LSE01_SENSORS
@@ -400,50 +396,6 @@ LHT65N_SENSORS: tuple[ModelSensorDescription[LHT65N], ...] = (
     ),
 )
 
-
-LHT52_SENSORS: tuple[ModelSensorDescription[LHT52], ...] = (
-    ModelSensorDescription(
-        key="temperature",
-        translation_key="temperature",
-        device_class=SensorDeviceClass.TEMPERATURE,
-        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
-        state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda device: device.temperature,
-    ),
-    ModelSensorDescription(
-        key="humidity",
-        translation_key="humidity",
-        device_class=SensorDeviceClass.HUMIDITY,
-        native_unit_of_measurement=PERCENTAGE,
-        state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda device: device.humidity,
-    ),
-    ModelSensorDescription(
-        key="external_temperature",
-        translation_key="external_temperature",
-        device_class=SensorDeviceClass.TEMPERATURE,
-        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
-        state_class=SensorStateClass.MEASUREMENT,
-        entity_registry_enabled_default=False,
-        value_fn=lambda device: device.external_temperature,
-    ),
-    ModelSensorDescription(
-        key="battery_voltage",
-        translation_key="battery_voltage",
-        device_class=SensorDeviceClass.VOLTAGE,
-        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
-        state_class=SensorStateClass.MEASUREMENT,
-        entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False,
-        value_fn=lambda device: device.battery_voltage,
-    ),
-    ModelSensorDescription(
-        key="firmware_version",
-        translation_key="firmware_version",
-        entity_category=EntityCategory.DIAGNOSTIC,
-        value_fn=lambda device: device.firmware_version,
-    ),
-)
 
 LSE01_SENSORS: tuple[ModelSensorDescription[LSE01], ...] = (
     ModelSensorDescription(
