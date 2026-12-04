@@ -12,10 +12,10 @@ from homeassistant.const import (
 
 from dragino_lorawan import LDDS75
 
-from ..model_entities import BinarySpec, NumberSpec, SensorSpec
+from ..model_entities import BinarySpec, EventSpec, NumberSpec, SensorSpec, Spec
 
 DEVICE_TYPE = LDDS75
-SPECS: tuple[SensorSpec[LDDS75] | BinarySpec[LDDS75] | NumberSpec[LDDS75], ...] = (
+SPECS: tuple[Spec[LDDS75], ...] = (
     SensorSpec(
         key="distance",
         translation_key="distance",
@@ -71,5 +71,12 @@ SPECS: tuple[SensorSpec[LDDS75] | BinarySpec[LDDS75] | NumberSpec[LDDS75], ...] 
         native_step=1,
         native_unit_of_measurement=UnitOfTime.SECONDS,
         command=lambda device, value: device.async_set_reporting_interval(value),
+    ),
+    EventSpec(
+        key="interrupt",
+        translation_key="interrupt",
+        name="Interrupt",
+        event_types=["triggered"],
+        occurred_at=lambda device: device.interrupt_at,
     ),
 )

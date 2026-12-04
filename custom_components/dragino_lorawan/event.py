@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from dragino_lorawan import LDDS75, LSE01
+from dragino_lorawan import LSE01
 
 from . import DraginoConfigEntry
 from .catalog import async_setup_catalog
@@ -34,13 +34,13 @@ async def async_setup_entry(
 
     @callback
     def added(coordinator: DraginoCoordinator) -> None:
-        if isinstance(coordinator.data, (LDDS75, LSE01)):
+        if isinstance(coordinator.data, LSE01):
             async_add_entities([InterruptEvent(coordinator, INTERRUPT)])
 
     entry.async_on_unload(entry.runtime_data.subscribe_coordinator_added(added))
 
 
-class InterruptEvent(LoRaWANEntity[LDDS75 | LSE01], EventEntity):
+class InterruptEvent(LoRaWANEntity[LSE01], EventEntity):
     """Fire when the interrupt pin triggers an uplink."""
 
     coordinator: DraginoCoordinator
