@@ -190,8 +190,10 @@ async def test_defaults_and_removal(
     battery = registry.async_get("sensor.garden_battery")
     assert battery.disabled_by is None
     assert battery.entity_category is er.EntityCategory.DIAGNOSTIC
+    voltage = registry.async_get("sensor.garden_battery_voltage")
+    assert voltage.disabled_by is None
+    assert voltage.entity_category is er.EntityCategory.DIAGNOSTIC
     for key in (
-        "battery_voltage",
         "last_event_duration",
         "pulse_count",
         "pa8_pulse_count",
