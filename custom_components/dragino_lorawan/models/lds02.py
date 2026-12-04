@@ -1,13 +1,77 @@
 """LDS02 measurements and door-mode application controls."""
 
-from homeassistant.const import EntityCategory, UnitOfTime
+from homeassistant.components.binary_sensor import BinarySensorDeviceClass
+from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
+from homeassistant.const import EntityCategory, UnitOfElectricPotential, UnitOfTime
 
 from dragino_lorawan import LDS02
 
-from ..model_entities import BinarySpec, ButtonSpec, NumberSpec, SensorSpec, SwitchSpec
+from ..model_entities import (
+    BinarySpec,
+    ButtonSpec,
+    NumberSpec,
+    SensorSpec,
+    SwitchSpec,
+    observed_mode_in,
+)
 
 DEVICE_TYPE = LDS02
+_DOOR_MODE = observed_mode_in(lambda d: d.work_mode, "door")
+_COMBINED_MODE = observed_mode_in(lambda d: d.work_mode, "combined")
 SPECS = (
+    BinarySpec[LDS02](
+        key="contact",
+        name="Door",
+        translation_key="door",
+        device_class=BinarySensorDeviceClass.DOOR,
+        value=lambda d: d.active,
+    ),
+    BinarySpec[LDS02](
+        key="alarm",
+        name="Door open alarm",
+        translation_key="door_open_alarm",
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        value=lambda d: d.alarm,
+    ),
+    BinarySpec[LDS02](
+        key="moisture",
+        name="Moisture",
+        translation_key="moisture",
+        device_class=BinarySensorDeviceClass.MOISTURE,
+        value=lambda d: d.water_leak,
+        supported=_COMBINED_MODE,
+    ),
+    SensorSpec[LDS02](
+        key="battery_voltage",
+        name="Battery voltage",
+        translation_key="battery_voltage",
+        device_class=SensorDeviceClass.VOLTAGE,
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        state_class=SensorStateClass.MEASUREMENT,
+        value=lambda d: d.battery_voltage,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    SensorSpec[LDS02](
+        key="event_count",
+        name="Event count",
+        translation_key="event_count",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        value=lambda d: d.event_count,
+        supported=_DOOR_MODE,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+    SensorSpec[LDS02](
+        key="last_duration",
+        name="Last event duration",
+        translation_key="last_duration",
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.MINUTES,
+        value=lambda d: d.last_duration,
+        supported=_DOOR_MODE,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
     SensorSpec[LDS02](
         key="work_mode",
         name="Work mode",

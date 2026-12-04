@@ -148,7 +148,7 @@ async def async_setup_entry(
                     for description in LHT65N_SENSORS
                 )
 
-        elif isinstance(coordinator.data, (LDS02, LWL02)):
+        elif isinstance(coordinator.data, LWL02):
             async_add_entities(
                 ContactSensor(coordinator, description)
                 for description in CONTACT_SENSORS
@@ -413,7 +413,7 @@ CONTACT_SENSORS = (
         translation_key="event_count",
         state_class=SensorStateClass.TOTAL_INCREASING,
         value_fn=lambda device: device.event_count,
-        modes=((LDS02, ("door",)), (LWL02, ("leak",))),
+        modes=((LWL02, ("leak",)),),
     ),
     ContactSensorDescription(
         key="last_duration",
@@ -423,7 +423,7 @@ CONTACT_SENSORS = (
         device_class=SensorDeviceClass.DURATION,
         native_unit_of_measurement=UnitOfTime.MINUTES,
         value_fn=lambda device: device.last_duration,
-        modes=((LDS02, ("door",)), (LWL02, ("leak",))),
+        modes=((LWL02, ("leak",)),),
     ),
 )
 
