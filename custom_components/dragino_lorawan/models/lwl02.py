@@ -33,6 +33,7 @@ SPECS = (
         device_class=BinarySensorDeviceClass.DOOR,
         value=lambda d: d.door_open,
         supported=_COMBINED_MODE,
+        entity_registry_enabled_default=False,
     ),
     BinarySpec[LWL02](
         key="alarm",
@@ -78,6 +79,7 @@ SPECS = (
         translation_key="work_mode",
         value=lambda d: d.work_mode,
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     NumberSpec[LWL02](
         key="reporting_interval",

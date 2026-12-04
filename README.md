@@ -156,7 +156,9 @@ Among diagnostic entities, only battery percentage, battery voltage, work mode,
 firmware version, external probe connection status, and buttons are enabled by
 default. All other diagnostics (for example event count, event duration, flags,
 and capabilities) are disabled by default; enable them in the entity settings if
-needed. Existing entity registry entries keep their enabled or disabled state.
+needed. LDS02 and LWL02 cannot change their work mode, so their work mode and
+their combined-mode-only sensor (LDS02 moisture, LWL02 door) are disabled by
+default too. Existing entity registry entries keep their enabled or disabled state.
 
 Every model also has disabled-by-default diagnostic **Signal strength** (RSSI)
 and **Signal-to-noise ratio** (SNR) entities. They show the strongest gateway

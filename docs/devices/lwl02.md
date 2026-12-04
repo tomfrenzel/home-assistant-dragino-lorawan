@@ -11,7 +11,7 @@ captures. English fallback names accompany matching entity-key translations.
 | `active`, `door_open`, `alarm` | Existing mode-aware moisture, contact and alarm binary sensors; not duplicated. Moisture uses the leak bit, contact the separate combined-mode door bit, regardless of legacy reversed UI mode handling |
 | `battery_voltage`, inherited `battery_percentage` | Existing voltage and estimated battery sensors; percentage is voltage-derived, not measured state of charge |
 | `event_count`, `last_duration` | Existing device count and last-duration sensors, minutes; unavailable once combined mode is observed. No fabricated cumulative totals |
-| `work_mode` | Diagnostic sensor: `leak`, `combined`, or unknown |
+| `work_mode` | Diagnostic sensor: `leak`, `combined`, or unknown. Disabled by default because the mode cannot be changed. The combined-only door contact is disabled by default too |
 | Inherited `rssi`, `snr` | Existing gateway signal diagnostics |
 | `value_received_at(name)` | Per-field network receive time in the library, not command confirmation or device measurement time; no extra entities |
 | Inherited identity, descriptor, values, metadata, lifecycle/listener and transport properties | Integration infrastructure, not additional measurements |
