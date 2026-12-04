@@ -73,6 +73,7 @@ SPECS = (
             value=value,
             supported=supported,
             entity_category=EntityCategory.DIAGNOSTIC,
+            entity_registry_enabled_default=False,
         )
         for key, name, value, supported in (
             (
@@ -152,6 +153,7 @@ SPECS = (
             value=value,
             supported=supported,
             entity_category=EntityCategory.DIAGNOSTIC,
+            entity_registry_enabled_default=False,
         )
         for key, name, value, supported in (
             (
@@ -340,6 +342,7 @@ SPECS = (
         translation_key="timeout_alarm_monitored_open",
         value=lambda d: d.timeout_alarm_monitored_open,
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     SwitchSpec[CPL03LB](
         key="cumulative_counting",
