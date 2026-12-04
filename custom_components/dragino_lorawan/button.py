@@ -12,9 +12,10 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from lorawan_connection import ConnectionUnavailable, DownlinkError
 
-from dragino_lorawan import CPL03LB, LHT65N, LWL02
+from dragino_lorawan import CPL03LB, LHT65N
 
 from . import DraginoConfigEntry
+from .catalog import async_setup_catalog
 from .const import DOMAIN
 from .coordinator import DraginoCoordinator
 
@@ -27,46 +28,14 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up Dragino buttons."""
+    async_setup_catalog(entry, async_add_entities, "button")
 
     @callback
     def added(coordinator: DraginoCoordinator) -> None:
-        if isinstance(coordinator.data, LWL02):
-            async_add_entities([DraginoRequestReset(coordinator)])
-        elif isinstance(coordinator.data, (CPL03LB, LHT65N)):
+        if isinstance(coordinator.data, (CPL03LB, LHT65N)):
             async_add_entities([DraginoRequestStatus(coordinator)])
 
     entry.async_on_unload(entry.runtime_data.subscribe_coordinator_added(added))
-
-
-class DraginoRequestReset(LoRaWANEntity[LWL02], ButtonEntity):
-    """Request a reset of the leak counters."""
-
-    coordinator: DraginoCoordinator
-
-    def __init__(self, coordinator: DraginoCoordinator) -> None:
-        """Initialize the reset button."""
-        super().__init__(
-            coordinator,
-            ButtonEntityDescription(
-                key="request_reset",
-                translation_key="request_reset",
-                entity_category=EntityCategory.CONFIG,
-            ),
-        )
-
-    @property
-    @override
-    def device_info(self) -> DeviceInfo:
-        return self.coordinator.device_info
-
-    @override
-    async def async_press(self) -> None:
-        try:
-            await self.device.async_reset_count()
-        except (DownlinkError, TimeoutError) as err:
-            raise HomeAssistantError(
-                translation_domain=DOMAIN, translation_key="command_failed"
-            ) from err
 
 
 class DraginoRequestStatus(LoRaWANEntity[CPL03LB | LHT65N], ButtonEntity):

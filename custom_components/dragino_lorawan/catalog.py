@@ -6,8 +6,9 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from . import DraginoConfigEntry
 from .coordinator import DraginoCoordinator
 from .model_entities import create_entities
+from .models import lwl02
 
-CATALOGS = ()
+CATALOGS = (lwl02,)
 
 
 @callback
