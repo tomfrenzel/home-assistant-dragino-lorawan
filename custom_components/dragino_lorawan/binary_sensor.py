@@ -15,7 +15,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from dragino_lorawan import CPL03LB, LDDS75, LDS02, LHT52, LWL02, DraginoDevice
+from dragino_lorawan import CPL03LB, LDS02, LHT52, LWL02, DraginoDevice
 
 from . import DraginoConfigEntry
 from .catalog import async_setup_catalog
@@ -117,11 +117,6 @@ async def async_setup_entry(
             async_add_entities(
                 CPL03LBBinarySensor(coordinator, description)
                 for description in CPL03LB_BINARY_SENSORS
-            )
-        elif isinstance(coordinator.data, LDDS75):
-            async_add_entities(
-                ModelBinarySensor(coordinator, description)
-                for description in LDDS75_BINARY_SENSORS
             )
         elif isinstance(coordinator.data, LHT52):
             async_add_entities(
@@ -293,17 +288,6 @@ class ModelBinarySensor[DeviceT: DraginoDevice](
     def is_on(self) -> bool | None:
         return self.entity_description.value_fn(self.device)
 
-
-LDDS75_BINARY_SENSORS: tuple[ModelBinarySensorDescription[LDDS75], ...] = (
-    ModelBinarySensorDescription(
-        key="ultrasonic_probe",
-        translation_key="ultrasonic_probe",
-        device_class=BinarySensorDeviceClass.CONNECTIVITY,
-        entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False,
-        value_fn=lambda device: device.sensor_detected,
-    ),
-)
 
 LHT52_BINARY_SENSORS: tuple[ModelBinarySensorDescription[LHT52], ...] = (
     ModelBinarySensorDescription(
