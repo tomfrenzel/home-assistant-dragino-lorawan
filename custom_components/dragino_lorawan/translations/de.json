@@ -20,6 +20,50 @@
         "pa4_threshold": {"name": "PA4-Schwellenwert"},
         "pb15_threshold": {"name": "PB15-Schwellenwert"}
       }
+    },
+    "lt22222l_set_input_trigger": {
+      "name": "LT-22222-L-Eingang konfigurieren",
+      "description": "Eingangskanal, Flanke und Mindestdauer gemeinsam setzen. Flanke 2 (beide) ist nur in Modus 1 verfuegbar. Das Geraet meldet die Triggereinstellungen nicht zurueck.",
+      "fields": {
+        "device_id": {"name": "Geraet"},
+        "channel": {"name": "Eingangskanal"},
+        "edge": {"name": "Triggerflanke"},
+        "duration_milliseconds": {"name": "Mindestdauer"}
+      }
+    },
+    "lt22222l_set_analog_trigger_limits": {
+      "name": "LT-22222-L-Analoggrenzen konfigurieren",
+      "description": "Messeinheit und alle vier unteren/oberen Schwellenwerte gemeinsam setzen. Grenzen werden nicht zurueckgemeldet; null deaktiviert die jeweilige Grenze.",
+      "fields": {
+        "device_id": {"name": "Geraet"},
+        "current": {"name": "Strommessung"},
+        "low1": {"name": "Untere Grenze 1"},
+        "high1": {"name": "Obere Grenze 1"},
+        "low2": {"name": "Untere Grenze 2"},
+        "high2": {"name": "Obere Grenze 2"}
+      }
+    },
+    "lt22222l_set_digital_output_timed": {
+      "name": "Zeitgesteuerten LT-22222-L-Digitalausgang setzen",
+      "description": "Einen Digitalausgang, Rueckstell-/Umkehrverhalten und Dauer gemeinsam setzen. Das Geraet meldet diese Einstellungen nicht zurueck.",
+      "fields": {
+        "device_id": {"name": "Geraet"},
+        "channel": {"name": "Ausgangskanal"},
+        "on": {"name": "Einschalten"},
+        "revert": {"name": "Nach Ablauf zurueckstellen"},
+        "milliseconds": {"name": "Dauer"}
+      }
+    },
+    "lt22222l_set_relays_timed": {
+      "name": "Zeitgesteuerte LT-22222-L-Relais setzen",
+      "description": "Beide Relaiszustaende sowie gemeinsames Rueckstell-/Umkehrverhalten und Dauer zusammen setzen. Das Geraet meldet diese Einstellungen nicht zurueck.",
+      "fields": {
+        "device_id": {"name": "Geraet"},
+        "relay1": {"name": "Relais 1 ein"},
+        "relay2": {"name": "Relais 2 ein"},
+        "revert": {"name": "Nach Ablauf zurueckstellen"},
+        "milliseconds": {"name": "Dauer"}
+      }
     }
   },
   "config": {

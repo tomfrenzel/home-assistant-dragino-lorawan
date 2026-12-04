@@ -12,7 +12,7 @@ from homeassistant.helpers import device_registry as dr
 from lorawan_connection import ConnectionUnavailable, DownlinkError
 import voluptuous as vol
 
-from dragino_lorawan import CPL03LB, DraginoDevice
+from dragino_lorawan import CPL03LB, LT22222L, DraginoDevice
 
 from .const import DOMAIN
 from .coordinator import DraginoCoordinator
@@ -137,6 +137,77 @@ _CPL03LB_ACTIONS = (
     ),
 )
 
+_LT22222L_ACTIONS = (
+    DeviceAction(
+        name="lt22222l_set_input_trigger",
+        device_type=LT22222L,
+        schema=vol.Schema(
+            {
+                _DEVICE_ID: str,
+                vol.Required("channel"): vol.All(_integer(1, 2), vol.In((1, 2))),
+                vol.Required("edge"): vol.All(_integer(0, 2), vol.In((0, 1, 2))),
+                vol.Required("duration_milliseconds"): _integer(0, 0xFFFF),
+            }
+        ),
+        command=lambda device, data: device.async_set_input_trigger(
+            data["channel"], data["edge"], data["duration_milliseconds"]
+        ),
+    ),
+    DeviceAction(
+        name="lt22222l_set_analog_trigger_limits",
+        device_type=LT22222L,
+        schema=vol.Schema(
+            {
+                _DEVICE_ID: str,
+                vol.Required("current"): _boolean,
+                vol.Required("low1"): _integer(0, 0xFFFF),
+                vol.Required("high1"): _integer(0, 0xFFFF),
+                vol.Required("low2"): _integer(0, 0xFFFF),
+                vol.Required("high2"): _integer(0, 0xFFFF),
+            }
+        ),
+        command=lambda device, data: device.async_set_analog_trigger_limits(
+            data["current"],
+            data["low1"],
+            data["high1"],
+            data["low2"],
+            data["high2"],
+        ),
+    ),
+    DeviceAction(
+        name="lt22222l_set_digital_output_timed",
+        device_type=LT22222L,
+        schema=vol.Schema(
+            {
+                _DEVICE_ID: str,
+                vol.Required("channel"): vol.All(_integer(1, 2), vol.In((1, 2))),
+                vol.Required("on"): _boolean,
+                vol.Required("revert"): _boolean,
+                vol.Required("milliseconds"): _integer(0, 0xFFFFFFFF),
+            }
+        ),
+        command=lambda device, data: device.async_set_digital_output_timed(
+            data["channel"], data["on"], data["revert"], data["milliseconds"]
+        ),
+    ),
+    DeviceAction(
+        name="lt22222l_set_relays_timed",
+        device_type=LT22222L,
+        schema=vol.Schema(
+            {
+                _DEVICE_ID: str,
+                vol.Required("relay1"): _boolean,
+                vol.Required("relay2"): _boolean,
+                vol.Required("revert"): _boolean,
+                vol.Required("milliseconds"): _integer(0, 0xFFFFFFFF),
+            }
+        ),
+        command=lambda device, data: device.async_set_relays_timed(
+            data["relay1"], data["relay2"], data["revert"], data["milliseconds"]
+        ),
+    ),
+)
+
 
 def async_register_actions(
     hass: HomeAssistant,
@@ -144,7 +215,8 @@ def async_register_actions(
     config_entry_id: str,
 ) -> Callable[[], None]:
     """Register model-specific actions and return their unload callback."""
-    for action in _CPL03LB_ACTIONS:
+    actions = (*_CPL03LB_ACTIONS, *_LT22222L_ACTIONS)
+    for action in actions:
 
         async def handle(
             call: ServiceCall, *, registered_action: DeviceAction[Any] = action
@@ -156,7 +228,7 @@ def async_register_actions(
         hass.services.async_register(DOMAIN, action.name, handle, schema=action.schema)
 
     def unregister() -> None:
-        for action in _CPL03LB_ACTIONS:
+        for action in actions:
             hass.services.async_remove(DOMAIN, action.name)
 
     return unregister

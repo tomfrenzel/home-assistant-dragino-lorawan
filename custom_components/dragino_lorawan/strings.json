@@ -20,6 +20,50 @@
         "pa4_threshold": {"name": "PA4 threshold"},
         "pb15_threshold": {"name": "PB15 threshold"}
       }
+    },
+    "lt22222l_set_input_trigger": {
+      "name": "Set LT-22222-L input trigger",
+      "description": "Set input channel, edge and minimum signal duration together. Edge 2 (both) is supported only in mode 1. Trigger settings are not reported back.",
+      "fields": {
+        "device_id": {"name": "Device"},
+        "channel": {"name": "Input channel"},
+        "edge": {"name": "Trigger edge"},
+        "duration_milliseconds": {"name": "Minimum signal duration"}
+      }
+    },
+    "lt22222l_set_analog_trigger_limits": {
+      "name": "Set LT-22222-L analog trigger limits",
+      "description": "Set measurement units and all four low/high thresholds atomically. Limits are not reported back; zero disables that limit.",
+      "fields": {
+        "device_id": {"name": "Device"},
+        "current": {"name": "Current measurement"},
+        "low1": {"name": "Low limit 1"},
+        "high1": {"name": "High limit 1"},
+        "low2": {"name": "Low limit 2"},
+        "high2": {"name": "High limit 2"}
+      }
+    },
+    "lt22222l_set_digital_output_timed": {
+      "name": "Set LT-22222-L timed digital output",
+      "description": "Set one digital output, its revert/invert behavior and duration together. The device does not report these settings back.",
+      "fields": {
+        "device_id": {"name": "Device"},
+        "channel": {"name": "Output channel"},
+        "on": {"name": "Turn on"},
+        "revert": {"name": "Revert after duration"},
+        "milliseconds": {"name": "Duration"}
+      }
+    },
+    "lt22222l_set_relays_timed": {
+      "name": "Set LT-22222-L timed relays",
+      "description": "Set both relay states, shared revert/invert behavior and duration together. The device does not report these settings back.",
+      "fields": {
+        "device_id": {"name": "Device"},
+        "relay1": {"name": "Relay 1 on"},
+        "relay2": {"name": "Relay 2 on"},
+        "revert": {"name": "Revert after duration"},
+        "milliseconds": {"name": "Duration"}
+      }
     }
   },
   "config": {
