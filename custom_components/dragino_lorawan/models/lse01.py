@@ -36,6 +36,7 @@ SPECS: tuple[
         translation_key="interrupt_flags",
         name="Interrupt flags",
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
         value=lambda device: device.interrupt_flags,
     ),
     BinarySpec(
@@ -43,6 +44,7 @@ SPECS: tuple[
         translation_key="sensor_flag",
         name="Sensor detected flag",
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
         value=lambda device: device.sensor_flag,
     ),
     BinarySpec(
@@ -50,6 +52,7 @@ SPECS: tuple[
         translation_key="supports_raw_mode",
         name="Supports raw mode",
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
         value=lambda device: device.supports_raw_mode,
     ),
     SensorSpec(
@@ -65,6 +68,7 @@ SPECS: tuple[
         translation_key="raw_soil_moisture",
         name="Raw soil moisture",
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
         state_class=SensorStateClass.MEASUREMENT,
         value=lambda device: device.raw_soil_moisture,
         supported=_RAW_MODE,
@@ -74,6 +78,7 @@ SPECS: tuple[
         translation_key="raw_soil_conductivity",
         name="Raw soil conductivity",
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
         state_class=SensorStateClass.MEASUREMENT,
         value=lambda device: device.raw_soil_conductivity,
         supported=_RAW_MODE,
