@@ -11,7 +11,7 @@ captures. English names accompany translation keys equal to entity keys.
 | `active`, `water_leak`, `alarm` | Existing mode-aware door, moisture and alarm binary sensors; not duplicated. Combined-mode moisture is independent of door state; door reports clear moisture, which is then unavailable |
 | `battery_voltage`, inherited `battery_percentage` | Existing voltage and estimated battery sensors; percentage is voltage-derived, not measured state of charge |
 | `event_count`, `last_duration` | Existing device count and last-duration sensors, minutes; unavailable once combined mode is observed. Resets/rollovers are not reconstructed as cumulative totals |
-| `work_mode` | Diagnostic sensor: `door`, `combined`, or unknown |
+| `work_mode` | Diagnostic sensor: `door`, `combined`, or unknown. Disabled by default because the mode cannot be changed. The combined-only moisture sensor is disabled by default too |
 | `edc_count_mode` | Diagnostic `open`/`close` count selector, not current door state or confirmed EDC configuration |
 | `edc_count` | Sensor for the count associated with the latest accepted EDC selector; no cumulative statistics |
 | `supports_edc` | Diagnostic three-state firmware capability; normally unknown because no reviewed LDS02 uplink reports firmware |

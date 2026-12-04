@@ -40,6 +40,7 @@ SPECS = (
         device_class=BinarySensorDeviceClass.MOISTURE,
         value=lambda d: d.water_leak,
         supported=_COMBINED_MODE,
+        entity_registry_enabled_default=False,
     ),
     SensorSpec[LDS02](
         key="battery_voltage",
@@ -78,6 +79,7 @@ SPECS = (
         translation_key="work_mode",
         value=lambda d: d.work_mode,
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     SensorSpec[LDS02](
         key="edc_count_mode",
