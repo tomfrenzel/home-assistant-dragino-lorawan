@@ -147,6 +147,12 @@ class DraginoDigitalInput(DraginoEntity, BinarySensorEntity):
         return self.device.digital_inputs[self.channel]
 
 
+# Readings each work mode does not supply are unavailable once a mode is observed.
+CONTACT_BINARY_MODES: dict[tuple[type, str], tuple[str, ...]] = {
+    (LWL02, "contact"): ("combined",),
+}
+
+
 class ContactSensor(LoRaWANEntity[DraginoDevice], BinarySensorEntity):
     """Represent a door opening or water leak."""
 
@@ -156,6 +162,17 @@ class ContactSensor(LoRaWANEntity[DraginoDevice], BinarySensorEntity):
     @override
     def device_info(self) -> DeviceInfo:
         return self.coordinator.device_info
+
+    @property
+    @override
+    def available(self) -> bool:
+        device = self.device
+        if TYPE_CHECKING:
+            assert isinstance(device, (LDS02, LWL02))
+        modes = CONTACT_BINARY_MODES.get((type(device), self.entity_description.key))
+        return super().available and (
+            modes is None or device.work_mode is None or device.work_mode in modes
+        )
 
     @property
     @override

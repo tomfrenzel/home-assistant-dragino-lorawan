@@ -196,6 +196,8 @@ async def test_combined_contact_and_moisture(
     assert hass.states.get(_entity(hass, "binary_sensor", "contact")).state == door
     assert hass.states.get(_entity(hass, "binary_sensor", "moisture")).state == moisture
     assert hass.states.get(_entity(hass, "binary_sensor", "alarm")).state == "on"
+    for key in ("event_count", "last_duration"):
+        assert hass.states.get(_entity(hass, "sensor", key)).state == "unavailable"
     mock_connection.emit(
         UplinkEvent(
             descriptor=descriptor,
@@ -205,6 +207,10 @@ async def test_combined_contact_and_moisture(
         )
     )
     await hass.async_block_till_done()
-    assert hass.states.get(_entity(hass, "binary_sensor", "contact")).state == "unknown"
+    assert (
+        hass.states.get(_entity(hass, "binary_sensor", "contact")).state
+        == "unavailable"
+    )
     assert hass.states.get(_entity(hass, "binary_sensor", "moisture")).state == "on"
     assert hass.states.get(_entity(hass, "binary_sensor", "alarm")).state == "off"
+    assert hass.states.get(_entity(hass, "sensor", "event_count")).state == "4"

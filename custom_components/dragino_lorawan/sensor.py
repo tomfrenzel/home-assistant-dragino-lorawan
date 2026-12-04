@@ -505,6 +505,7 @@ class ContactSensorDescription(SensorEntityDescription):
     """Describe a door or leak measurement."""
 
     value_fn: Callable[[ContactDevice], float | int | None]
+    modes: tuple[tuple[type, tuple[str, ...]], ...] = ()
 
 
 CONTACT_SENSORS = (
@@ -525,6 +526,7 @@ CONTACT_SENSORS = (
         translation_key="event_count",
         state_class=SensorStateClass.TOTAL_INCREASING,
         value_fn=lambda device: device.event_count,
+        modes=((LWL02, ("leak",)),),
     ),
     ContactSensorDescription(
         key="last_duration",
@@ -534,6 +536,7 @@ CONTACT_SENSORS = (
         device_class=SensorDeviceClass.DURATION,
         native_unit_of_measurement=UnitOfTime.MINUTES,
         value_fn=lambda device: device.last_duration,
+        modes=((LWL02, ("leak",)),),
     ),
 )
 
@@ -548,6 +551,17 @@ class ContactSensor(LoRaWANEntity[DraginoDevice], SensorEntity):
     @override
     def device_info(self) -> DeviceInfo:
         return self.coordinator.device_info
+
+    @property
+    @override
+    def available(self) -> bool:
+        device = self.device
+        if TYPE_CHECKING:
+            assert isinstance(device, ContactDevice)
+        modes = dict(self.entity_description.modes).get(type(device))
+        return super().available and (
+            modes is None or device.work_mode is None or device.work_mode in modes
+        )
 
     @property
     @override
