@@ -424,6 +424,13 @@ SPECS = (
         ),
     ),
     ButtonSpec(
+        key="request_device_status",
+        translation_key="request_device_status",
+        name="Request device status",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        command=lambda d: d.async_request_device_status(),
+    ),
+    ButtonSpec(
         key="request_alarm_configuration",
         translation_key="request_alarm_configuration",
         name="Request alarm configuration",

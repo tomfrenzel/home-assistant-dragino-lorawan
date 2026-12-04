@@ -114,7 +114,6 @@ async def test_status_and_alarm_isolation(
     assert hass.states.get(entity_id("switch", "probe_id_reporting")).state == "unknown"
     keys = [spec.key for spec in SPECS]
     assert len(keys) == len(set(keys))
-    assert "request_device_status" not in keys
 
 
 @pytest.mark.usefixtures("setup_device")
