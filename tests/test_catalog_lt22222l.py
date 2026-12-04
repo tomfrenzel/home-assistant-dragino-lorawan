@@ -125,16 +125,7 @@ async def test_diagnostic_report_isolation(
     )
     keys = [spec.key for spec in SPECS]
     assert len(keys) == len(set(keys))
-    assert not set(keys) & {
-        "voltage",
-        "current",
-        "digital_count",
-        "voltage_count",
-        "firmware_version",
-        "digital_input",
-        "relay",
-        "digital_output",
-    }
+    assert not [key for key in keys if key.startswith(("relay", "digital_output"))]
 
 
 @pytest.mark.usefixtures("setup_device")

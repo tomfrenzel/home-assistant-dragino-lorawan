@@ -1,7 +1,15 @@
-"""LT22222-L supplementary diagnostics and safely independent commands."""
+"""LT22222-L measurements, diagnostics and safely independent commands."""
+
+from collections.abc import Callable
 
 from homeassistant.components.number import NumberMode
-from homeassistant.const import EntityCategory, UnitOfElectricPotential, UnitOfTime
+from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
+from homeassistant.const import (
+    EntityCategory,
+    UnitOfElectricCurrent,
+    UnitOfElectricPotential,
+    UnitOfTime,
+)
 
 from dragino_lorawan import LT22222L
 
@@ -16,6 +24,11 @@ from ..model_entities import (
 )
 
 DEVICE_TYPE = LT22222L
+
+
+def _modes(*modes: int) -> Callable[[LT22222L], bool]:
+    return observed_mode_in(lambda d: d.mode, *modes)
+
 
 _MODES = {
     "analog_digital_inputs": 1,
@@ -33,71 +46,179 @@ _DIGITAL_TRIGGERS = {
 }
 
 SPECS = (
-    *(
-        SensorSpec(
-            key=key,
-            translation_key=key,
-            name=name,
-            value=value,
-            entity_category=EntityCategory.DIAGNOSTIC,
-            entity_registry_enabled_default=key == "reported_work_mode",
-        )
-        for key, name, value in (
-            ("reported_work_mode", "Reported work mode", lambda d: d.mode),
-            ("frequency_band", "Frequency band", lambda d: d.frequency_band),
-            ("sub_band", "Sub-band", lambda d: d.sub_band),
-            (
-                "analog_trigger_enabled_flags",
-                "Analog trigger enabled flags",
-                lambda d: d.analog_trigger_enabled_flags,
-            ),
-            (
-                "analog_trigger_occurrence_flags",
-                "Analog trigger occurrence flags",
-                lambda d: d.analog_trigger_occurrence_flags,
-            ),
-            (
-                "digital_trigger_enabled_flags",
-                "Digital trigger enabled flags",
-                lambda d: d.digital_trigger_enabled_flags,
-            ),
-            (
-                "digital_trigger_occurrence_flags",
-                "Digital trigger occurrence flags",
-                lambda d: d.digital_trigger_occurrence_flags,
-            ),
-        )
+    SensorSpec(
+        key="voltage_1",
+        translation_key="voltage",
+        translation_placeholders={"channel": "1"},
+        name="Voltage 1",
+        device_class=SensorDeviceClass.VOLTAGE,
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        state_class=SensorStateClass.MEASUREMENT,
+        value=lambda d: d.voltages[1],
+        supported=_modes(1, 5),
     ),
-    *(
-        BinarySpec(
-            key=key,
-            translation_key=key,
-            name=name,
-            value=value,
-            supported=supported,
-            entity_category=EntityCategory.DIAGNOSTIC,
-            entity_registry_enabled_default=False,
-        )
-        for key, name, value, supported in (
-            (
-                "first_after_join",
-                "First after join",
-                lambda d: d.first_after_join,
-                observed_mode_in(lambda d: d.mode, 2, 3, 4, 5),
-            ),
-            (
-                "supports_long_latch",
-                "Supports long output latch",
-                lambda d: d.supports_long_latch,
-                None,
-            ),
-            (
-                "supports_saved_outputs",
-                "Supports saved outputs",
-                lambda d: d.supports_saved_outputs,
-                None,
-            ),
-        )
+    SensorSpec(
+        key="voltage_2",
+        translation_key="voltage",
+        translation_placeholders={"channel": "2"},
+        name="Voltage 2",
+        device_class=SensorDeviceClass.VOLTAGE,
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        state_class=SensorStateClass.MEASUREMENT,
+        value=lambda d: d.voltages[2],
+        supported=_modes(1, 5),
+    ),
+    SensorSpec(
+        key="current_1",
+        translation_key="current",
+        translation_placeholders={"channel": "1"},
+        name="Current 1",
+        device_class=SensorDeviceClass.CURRENT,
+        native_unit_of_measurement=UnitOfElectricCurrent.MILLIAMPERE,
+        state_class=SensorStateClass.MEASUREMENT,
+        value=lambda d: d.currents[1],
+        supported=_modes(1, 3, 5),
+    ),
+    SensorSpec(
+        key="current_2",
+        translation_key="current",
+        translation_placeholders={"channel": "2"},
+        name="Current 2",
+        device_class=SensorDeviceClass.CURRENT,
+        native_unit_of_measurement=UnitOfElectricCurrent.MILLIAMPERE,
+        state_class=SensorStateClass.MEASUREMENT,
+        value=lambda d: d.currents[2],
+        supported=_modes(1, 3),
+    ),
+    SensorSpec(
+        key="digital_count_1",
+        translation_key="digital_count",
+        translation_placeholders={"channel": "1"},
+        name="Digital count 1",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        value=lambda d: d.digital_counts[1],
+        supported=_modes(2, 3, 4, 5),
+    ),
+    SensorSpec(
+        key="digital_count_2",
+        translation_key="digital_count",
+        translation_placeholders={"channel": "2"},
+        name="Digital count 2",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        value=lambda d: d.digital_counts[2],
+        supported=_modes(2),
+    ),
+    SensorSpec(
+        key="voltage_count_1",
+        translation_key="voltage_count",
+        translation_placeholders={"channel": "1"},
+        name="Voltage count 1",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        value=lambda d: d.voltage_count,
+        supported=_modes(4),
+    ),
+    BinarySpec(
+        key="digital_input_1",
+        translation_key="digital_input",
+        translation_placeholders={"channel": "1"},
+        name="Digital input 1",
+        value=lambda d: d.digital_inputs[1],
+        supported=_modes(1),
+    ),
+    BinarySpec(
+        key="digital_input_2",
+        translation_key="digital_input",
+        translation_placeholders={"channel": "2"},
+        name="Digital input 2",
+        value=lambda d: d.digital_inputs[2],
+        supported=_modes(1),
+    ),
+    SensorSpec(
+        key="reported_work_mode",
+        translation_key="reported_work_mode",
+        name="Reported work mode",
+        value=lambda d: d.mode,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    SensorSpec(
+        key="firmware_version",
+        translation_key="firmware_version",
+        name="Firmware version",
+        value=lambda d: d.firmware_version,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    SensorSpec(
+        key="frequency_band",
+        translation_key="frequency_band",
+        name="Frequency band",
+        value=lambda d: d.frequency_band,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+    SensorSpec(
+        key="sub_band",
+        translation_key="sub_band",
+        name="Sub-band",
+        value=lambda d: d.sub_band,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+    SensorSpec(
+        key="analog_trigger_enabled_flags",
+        translation_key="analog_trigger_enabled_flags",
+        name="Analog trigger enabled flags",
+        value=lambda d: d.analog_trigger_enabled_flags,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+    SensorSpec(
+        key="analog_trigger_occurrence_flags",
+        translation_key="analog_trigger_occurrence_flags",
+        name="Analog trigger occurrence flags",
+        value=lambda d: d.analog_trigger_occurrence_flags,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+    SensorSpec(
+        key="digital_trigger_enabled_flags",
+        translation_key="digital_trigger_enabled_flags",
+        name="Digital trigger enabled flags",
+        value=lambda d: d.digital_trigger_enabled_flags,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+    SensorSpec(
+        key="digital_trigger_occurrence_flags",
+        translation_key="digital_trigger_occurrence_flags",
+        name="Digital trigger occurrence flags",
+        value=lambda d: d.digital_trigger_occurrence_flags,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+    BinarySpec(
+        key="first_after_join",
+        translation_key="first_after_join",
+        name="First after join",
+        value=lambda d: d.first_after_join,
+        supported=_modes(2, 3, 4, 5),
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+    BinarySpec(
+        key="supports_long_latch",
+        translation_key="supports_long_latch",
+        name="Supports long output latch",
+        value=lambda d: d.supports_long_latch,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+    BinarySpec(
+        key="supports_saved_outputs",
+        translation_key="supports_saved_outputs",
+        name="Supports saved outputs",
+        value=lambda d: d.supports_saved_outputs,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     NumberSpec(
         key="reporting_interval",
@@ -112,60 +233,60 @@ SPECS = (
         value=lambda d: d.reporting_interval_seconds,
         command=lambda d, v: d.async_set_reporting_interval(v),
     ),
-    *(
-        NumberSpec(
-            key=key,
-            translation_key=key,
-            name=name,
-            native_min_value=minimum,
-            native_max_value=maximum,
-            native_step=1,
-            native_unit_of_measurement=unit,
-            mode=NumberMode.BOX,
-            entity_category=EntityCategory.CONFIG,
-            entity_registry_enabled_default=False,
-            command=command,
-            supported=supported,
-        )
-        for key, name, minimum, maximum, unit, command, supported in (
-            (
-                "trigger_interval",
-                "Trigger interval",
-                6,
-                0xFFFF,
-                UnitOfTime.MINUTES,
-                lambda d, v: d.async_set_trigger_interval(v),
-                None,
-            ),
-            (
-                "save_interval",
-                "Flash save interval",
-                30,
-                0xFFFFFF,
-                UnitOfTime.SECONDS,
-                lambda d, v: d.async_set_save_interval(v),
-                lambda d: d.supports_saved_outputs is True,
-            ),
-        )
+    NumberSpec(
+        key="trigger_interval",
+        translation_key="trigger_interval",
+        name="Trigger interval",
+        native_min_value=6,
+        native_max_value=0xFFFF,
+        native_step=1,
+        native_unit_of_measurement=UnitOfTime.MINUTES,
+        mode=NumberMode.BOX,
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+        command=lambda d, v: d.async_set_trigger_interval(v),
     ),
-    *(
-        NumberSpec(
-            key=f"set_digital_count_{channel}",
-            translation_key=f"set_digital_count_{channel}",
-            name=f"Set digital count {channel}",
-            native_min_value=0,
-            native_max_value=0xFFFFFFFF,
-            native_step=1,
-            mode=NumberMode.BOX,
-            entity_category=EntityCategory.CONFIG,
-            entity_registry_enabled_default=False,
-            value=lambda d, channel=channel: d.digital_counts[channel],
-            supported=lambda d, channel=channel: (
-                d.mode in (2, 3, 4, 5) if channel == 1 else d.mode == 2
-            ),
-            command=lambda d, v, channel=channel: d.async_set_count(channel, v),
-        )
-        for channel in (1, 2)
+    NumberSpec(
+        key="save_interval",
+        translation_key="save_interval",
+        name="Flash save interval",
+        native_min_value=30,
+        native_max_value=0xFFFFFF,
+        native_step=1,
+        native_unit_of_measurement=UnitOfTime.SECONDS,
+        mode=NumberMode.BOX,
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+        supported=lambda d: d.supports_saved_outputs is True,
+        command=lambda d, v: d.async_set_save_interval(v),
+    ),
+    NumberSpec(
+        key="set_digital_count_1",
+        translation_key="set_digital_count_1",
+        name="Set digital count 1",
+        native_min_value=0,
+        native_max_value=0xFFFFFFFF,
+        native_step=1,
+        mode=NumberMode.BOX,
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+        value=lambda d: d.digital_counts[1],
+        supported=lambda d: d.mode in (2, 3, 4, 5),
+        command=lambda d, v: d.async_set_count(1, v),
+    ),
+    NumberSpec(
+        key="set_digital_count_2",
+        translation_key="set_digital_count_2",
+        name="Set digital count 2",
+        native_min_value=0,
+        native_max_value=0xFFFFFFFF,
+        native_step=1,
+        mode=NumberMode.BOX,
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+        value=lambda d: d.digital_counts[2],
+        supported=lambda d: d.mode == 2,
+        command=lambda d, v: d.async_set_count(2, v),
     ),
     NumberSpec(
         key="set_voltage_count",
@@ -181,24 +302,33 @@ SPECS = (
         supported=lambda d: d.mode == 4,
         command=lambda d, v: d.async_set_count(3, v),
     ),
-    *(
-        NumberSpec(
-            key=f"set_voltage_count_threshold_{direction}",
-            translation_key=f"set_voltage_count_threshold_{direction}",
-            name=f"Set voltage count threshold {direction}",
-            native_min_value=0,
-            native_max_value=0xFFFF,
-            native_step=1,
-            native_unit_of_measurement=UnitOfElectricPotential.MILLIVOLT,
-            mode=NumberMode.BOX,
-            entity_category=EntityCategory.CONFIG,
-            entity_registry_enabled_default=False,
-            supported=lambda d: d.mode == 4,
-            command=lambda d, v, above=above: d.async_set_voltage_count_threshold(
-                v, above
-            ),
-        )
-        for direction, above in (("above", True), ("below", False))
+    NumberSpec(
+        key="set_voltage_count_threshold_above",
+        translation_key="set_voltage_count_threshold_above",
+        name="Set voltage count threshold above",
+        native_min_value=0,
+        native_max_value=0xFFFF,
+        native_step=1,
+        native_unit_of_measurement=UnitOfElectricPotential.MILLIVOLT,
+        mode=NumberMode.BOX,
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+        supported=lambda d: d.mode == 4,
+        command=lambda d, v: d.async_set_voltage_count_threshold(v, True),
+    ),
+    NumberSpec(
+        key="set_voltage_count_threshold_below",
+        translation_key="set_voltage_count_threshold_below",
+        name="Set voltage count threshold below",
+        native_min_value=0,
+        native_max_value=0xFFFF,
+        native_step=1,
+        native_unit_of_measurement=UnitOfElectricPotential.MILLIVOLT,
+        mode=NumberMode.BOX,
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+        supported=lambda d: d.mode == 4,
+        command=lambda d, v: d.async_set_voltage_count_threshold(v, False),
     ),
     SelectSpec(
         key="digital_triggers",
@@ -238,40 +368,33 @@ SPECS = (
         value=lambda d: d.trigger_mode_enabled,
         command=lambda d, v: d.async_set_trigger_mode(v),
     ),
-    *(
-        ButtonSpec(
-            key=key,
-            translation_key=key,
-            name=name,
-            entity_category=EntityCategory.CONFIG,
-            command=command,
-            supported=supported,
-        )
-        for key, name, command, supported in (
-            (
-                "request_device_status",
-                "Request device status",
-                lambda d: d.async_request_device_status(),
-                None,
-            ),
-            (
-                "request_live_data",
-                "Request live data",
-                lambda d: d.async_request_live_data(),
-                None,
-            ),
-            (
-                "request_trigger_settings",
-                "Request trigger settings",
-                lambda d: d.async_request_trigger_settings(),
-                None,
-            ),
-            (
-                "clear_counts",
-                "Clear counts",
-                lambda d: d.async_clear_counts(),
-                lambda d: d.mode in (2, 3, 4, 5),
-            ),
-        )
+    ButtonSpec(
+        key="request_device_status",
+        translation_key="request_device_status",
+        name="Request device status",
+        entity_category=EntityCategory.CONFIG,
+        command=lambda d: d.async_request_device_status(),
+    ),
+    ButtonSpec(
+        key="request_live_data",
+        translation_key="request_live_data",
+        name="Request live data",
+        entity_category=EntityCategory.CONFIG,
+        command=lambda d: d.async_request_live_data(),
+    ),
+    ButtonSpec(
+        key="request_trigger_settings",
+        translation_key="request_trigger_settings",
+        name="Request trigger settings",
+        entity_category=EntityCategory.CONFIG,
+        command=lambda d: d.async_request_trigger_settings(),
+    ),
+    ButtonSpec(
+        key="clear_counts",
+        translation_key="clear_counts",
+        name="Clear counts",
+        entity_category=EntityCategory.CONFIG,
+        command=lambda d: d.async_clear_counts(),
+        supported=lambda d: d.mode in (2, 3, 4, 5),
     ),
 )

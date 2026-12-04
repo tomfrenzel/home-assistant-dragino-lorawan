@@ -16,8 +16,6 @@ from homeassistant.const import (
     SIGNAL_STRENGTH_DECIBELS,
     SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
     EntityCategory,
-    UnitOfElectricCurrent,
-    UnitOfElectricPotential,
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceInfo
@@ -31,7 +29,6 @@ from dragino_lorawan import (
     LHT65,
     LHT65N,
     LSE01,
-    LT22222L,
     LWL02,
     DraginoDevice,
 )
@@ -39,54 +36,8 @@ from dragino_lorawan import (
 from . import DraginoConfigEntry
 from .catalog import async_setup_catalog
 from .coordinator import DraginoCoordinator
-from .entity import DraginoEntity, async_setup_entities
 
 PARALLEL_UPDATES = 0
-
-
-@dataclass(frozen=True, kw_only=True)
-class DraginoSensorDescription(SensorEntityDescription):
-    """Describe a measurement exposed by a model."""
-
-    channels: tuple[int, ...]
-    value_fn: Callable[[LT22222L, int], float | int | None]
-    modes: tuple[tuple[int, ...], ...]
-
-
-SENSORS = (
-    DraginoSensorDescription(
-        key="voltage",
-        channels=(1, 2),
-        modes=((1, 5), (1, 5)),
-        device_class=SensorDeviceClass.VOLTAGE,
-        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
-        state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda device, channel: device.voltages[channel],
-    ),
-    DraginoSensorDescription(
-        key="current",
-        channels=(1, 2),
-        modes=((1, 3, 5), (1, 3)),
-        device_class=SensorDeviceClass.CURRENT,
-        native_unit_of_measurement=UnitOfElectricCurrent.MILLIAMPERE,
-        state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda device, channel: device.currents[channel],
-    ),
-    DraginoSensorDescription(
-        key="digital_count",
-        channels=(1, 2),
-        modes=((2, 3, 4, 5), (2,)),
-        state_class=SensorStateClass.TOTAL_INCREASING,
-        value_fn=lambda device, channel: device.digital_counts[channel],
-    ),
-    DraginoSensorDescription(
-        key="voltage_count",
-        channels=(1,),
-        modes=((4,),),
-        state_class=SensorStateClass.TOTAL_INCREASING,
-        value_fn=lambda device, channel: device.voltage_count,
-    ),
-)
 
 
 async def async_setup_entry(
@@ -96,18 +47,6 @@ async def async_setup_entry(
 ) -> None:
     """Create measurement entities for the collection."""
     async_setup_catalog(entry, async_add_entities, "sensor")
-    async_setup_entities(
-        hass,
-        entry,
-        async_add_entities,
-        lambda coordinator: [
-            DraginoSensor(coordinator, description, channel, modes)
-            for description in SENSORS
-            for channel, modes in zip(
-                description.channels, description.modes, strict=True
-            )
-        ],
-    )
 
     @callback
     def added(coordinator: DraginoCoordinator) -> None:
@@ -134,31 +73,8 @@ async def async_setup_entry(
                     )
                 ]
             )
-        if isinstance(coordinator.data, LT22222L):
-            async_add_entities([LT22222FirmwareSensor(coordinator)])
 
     entry.async_on_unload(entry.runtime_data.subscribe_coordinator_added(added))
-
-
-class DraginoSensor(DraginoEntity, SensorEntity):
-    """Represent an LT-22222-L measurement."""
-
-    entity_description: DraginoSensorDescription
-
-    def __init__(
-        self,
-        coordinator: DraginoCoordinator,
-        description: DraginoSensorDescription,
-        channel: int,
-        modes: tuple[int, ...],
-    ) -> None:
-        """Bind a measurement description and channel."""
-        super().__init__(coordinator, description, channel, modes)
-
-    @property
-    @override
-    def native_value(self) -> float | int | None:
-        return self.entity_description.value_fn(self.device, self.channel)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -227,28 +143,3 @@ class DraginoBattery(LoRaWANEntity[DraginoDevice], SensorEntity):
             battery_percentage = self.device.battery_percentage
             return round(battery_percentage) if battery_percentage is not None else None
         return None
-
-
-class LT22222FirmwareSensor(LoRaWANEntity[LT22222L], SensorEntity):
-    """Represent the LT-22222-L firmware version."""
-
-    coordinator: DraginoCoordinator
-    entity_description = SensorEntityDescription(
-        key="firmware_version",
-        translation_key="firmware_version",
-        entity_category=EntityCategory.DIAGNOSTIC,
-    )
-
-    def __init__(self, coordinator: DraginoCoordinator) -> None:
-        """Bind the firmware description."""
-        super().__init__(coordinator, self.entity_description)
-
-    @property
-    @override
-    def device_info(self) -> DeviceInfo:
-        return self.coordinator.device_info
-
-    @property
-    @override
-    def native_value(self) -> str | None:
-        return self.device.firmware_version
