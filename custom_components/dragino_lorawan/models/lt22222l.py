@@ -12,6 +12,7 @@ from ..model_entities import (
     SelectSpec,
     SensorSpec,
     SwitchSpec,
+    observed_mode_in,
 )
 
 DEVICE_TYPE = LT22222L
@@ -73,20 +74,28 @@ SPECS = (
             translation_key=key,
             name=name,
             value=value,
+            supported=supported,
             entity_category=EntityCategory.DIAGNOSTIC,
             entity_registry_enabled_default=False,
         )
-        for key, name, value in (
-            ("first_after_join", "First after join", lambda d: d.first_after_join),
+        for key, name, value, supported in (
+            (
+                "first_after_join",
+                "First after join",
+                lambda d: d.first_after_join,
+                observed_mode_in(lambda d: d.mode, 2, 3, 4, 5),
+            ),
             (
                 "supports_long_latch",
                 "Supports long output latch",
                 lambda d: d.supports_long_latch,
+                None,
             ),
             (
                 "supports_saved_outputs",
                 "Supports saved outputs",
                 lambda d: d.supports_saved_outputs,
+                None,
             ),
         )
     ),

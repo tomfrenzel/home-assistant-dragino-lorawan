@@ -337,3 +337,54 @@ async def test_mode_guard_and_count_range(
             blocking=True,
         )
     assert hass.states.get(entity_id("number", "set_digital_count_1")).state == "60"
+
+
+@pytest.mark.usefixtures("setup_device")
+async def test_readings_follow_observed_mode(
+    hass: HomeAssistant,
+    descriptor: DeviceDescriptor,
+    mock_connection: MockConnection,
+    entity_id: Callable[[str, str], str],
+) -> None:
+    """Channel readings outside the observed work mode are unavailable."""
+    keys = (
+        ("sensor", "voltage_1"),
+        ("sensor", "current_2"),
+        ("sensor", "digital_count_1"),
+        ("sensor", "digital_count_2"),
+        ("sensor", "voltage_count_1"),
+        ("binary_sensor", "digital_input_1"),
+        ("binary_sensor", "first_after_join"),
+    )
+    for domain, key in keys:
+        assert hass.states.get(entity_id(domain, key)).state == "unknown"
+    now = datetime.now(UTC)
+    for seconds, frame, available in (
+        (
+            0,
+            "0000003c00000078000002",
+            {"digital_count_1", "digital_count_2", "first_after_join"},
+        ),
+        (
+            1,
+            "0000003c00000078000001",
+            {"voltage_1", "current_2", "digital_input_1"},
+        ),
+        (
+            2,
+            "000000000000003c000004",
+            {"digital_count_1", "voltage_count_1", "first_after_join"},
+        ),
+    ):
+        mock_connection.emit(
+            UplinkEvent(
+                descriptor=descriptor,
+                received_at=now + timedelta(seconds=seconds),
+                f_port=2,
+                data=bytes.fromhex(frame),
+            )
+        )
+        await hass.async_block_till_done()
+        for domain, key in keys:
+            state = hass.states.get(entity_id(domain, key)).state
+            assert (state != "unavailable") is (key in available), (frame, key)

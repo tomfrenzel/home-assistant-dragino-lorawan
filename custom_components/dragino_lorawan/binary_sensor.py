@@ -133,12 +133,15 @@ async def async_setup_entry(
 
 
 class DraginoDigitalInput(DraginoEntity, BinarySensorEntity):
-    """Read a digital input level; counting modes do not report levels."""
+    """Read a digital input level; only mode 1 reports levels."""
 
     def __init__(self, coordinator: DraginoCoordinator, channel: int) -> None:
         """Bind a digital input channel."""
         super().__init__(
-            coordinator, BinarySensorEntityDescription(key="digital_input"), channel
+            coordinator,
+            BinarySensorEntityDescription(key="digital_input"),
+            channel,
+            (1,),
         )
 
     @property

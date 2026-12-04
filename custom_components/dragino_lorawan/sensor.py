@@ -56,12 +56,14 @@ class DraginoSensorDescription(SensorEntityDescription):
 
     channels: tuple[int, ...]
     value_fn: Callable[[LT22222L, int], float | int | None]
+    modes: tuple[tuple[int, ...], ...]
 
 
 SENSORS = (
     DraginoSensorDescription(
         key="voltage",
         channels=(1, 2),
+        modes=((1, 5), (1, 5)),
         device_class=SensorDeviceClass.VOLTAGE,
         native_unit_of_measurement=UnitOfElectricPotential.VOLT,
         state_class=SensorStateClass.MEASUREMENT,
@@ -70,6 +72,7 @@ SENSORS = (
     DraginoSensorDescription(
         key="current",
         channels=(1, 2),
+        modes=((1, 3, 5), (1, 3)),
         device_class=SensorDeviceClass.CURRENT,
         native_unit_of_measurement=UnitOfElectricCurrent.MILLIAMPERE,
         state_class=SensorStateClass.MEASUREMENT,
@@ -78,12 +81,14 @@ SENSORS = (
     DraginoSensorDescription(
         key="digital_count",
         channels=(1, 2),
+        modes=((2, 3, 4, 5), (2,)),
         state_class=SensorStateClass.TOTAL_INCREASING,
         value_fn=lambda device, channel: device.digital_counts[channel],
     ),
     DraginoSensorDescription(
         key="voltage_count",
         channels=(1,),
+        modes=((4,),),
         state_class=SensorStateClass.TOTAL_INCREASING,
         value_fn=lambda device, channel: device.voltage_count,
     ),
@@ -102,9 +107,11 @@ async def async_setup_entry(
         entry,
         async_add_entities,
         lambda coordinator: [
-            DraginoSensor(coordinator, description, channel)
+            DraginoSensor(coordinator, description, channel, modes)
             for description in SENSORS
-            for channel in description.channels
+            for channel, modes in zip(
+                description.channels, description.modes, strict=True
+            )
         ],
     )
 
@@ -181,9 +188,10 @@ class DraginoSensor(DraginoEntity, SensorEntity):
         coordinator: DraginoCoordinator,
         description: DraginoSensorDescription,
         channel: int,
+        modes: tuple[int, ...],
     ) -> None:
         """Bind a measurement description and channel."""
-        super().__init__(coordinator, description, channel)
+        super().__init__(coordinator, description, channel, modes)
 
     @property
     @override

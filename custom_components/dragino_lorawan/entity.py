@@ -43,8 +43,9 @@ class DraginoEntity(LoRaWANEntity[DraginoDevice]):
         coordinator: DraginoCoordinator,
         description: EntityDescription,
         channel: int,
+        modes: tuple[int, ...] | None = None,
     ) -> None:
-        """Initialize a channel entity."""
+        """Initialize a channel entity, optionally limited to work modes."""
         super().__init__(
             coordinator,
             replace(
@@ -55,6 +56,16 @@ class DraginoEntity(LoRaWANEntity[DraginoDevice]):
             ),
         )
         self.channel = channel
+        self._modes = modes
+
+    @property
+    @override
+    def available(self) -> bool:
+        # Readings the observed work mode does not supply are unavailable.
+        mode = self.device.mode
+        return super().available and (
+            self._modes is None or mode is None or mode in self._modes
+        )
 
     @property
     @override
