@@ -14,9 +14,11 @@ from dragino_lorawan import LSE01
 
 from ..model_entities import (
     BinarySpec,
+    EventSpec,
     NumberSpec,
     SelectSpec,
     SensorSpec,
+    Spec,
     SwitchSpec,
     observed_mode_in,
 )
@@ -24,14 +26,7 @@ from ..model_entities import (
 DEVICE_TYPE = LSE01
 _CALIBRATED_MODE = observed_mode_in(lambda device: device.work_mode, "calibrated")
 _RAW_MODE = observed_mode_in(lambda device: device.work_mode, "raw")
-SPECS: tuple[
-    SensorSpec[LSE01]
-    | BinarySpec[LSE01]
-    | NumberSpec[LSE01]
-    | SwitchSpec[LSE01]
-    | SelectSpec[LSE01],
-    ...,
-] = (
+SPECS: tuple[Spec[LSE01], ...] = (
     SensorSpec(
         key="soil_moisture",
         translation_key="soil_moisture",
@@ -170,5 +165,12 @@ SPECS: tuple[
         command=lambda device, option: device.async_set_work_mode(
             {"calibrated": 0, "raw": 1}[option]
         ),
+    ),
+    EventSpec(
+        key="interrupt",
+        translation_key="interrupt",
+        name="Interrupt",
+        event_types=["triggered"],
+        occurred_at=lambda device: device.interrupt_at,
     ),
 )
