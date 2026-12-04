@@ -2,19 +2,19 @@
   "services": {
     "cpl03lb_set_mod2_trigger": {
       "name": "CPL03-LB MOD2-Eingang konfigurieren",
-      "description": "Flanke und Entprellverzoegerung eines MOD2-Eingangs gemeinsam setzen. Erfordert den beobachteten MOD2-Modus und Firmware 1.1.3 oder neuer. Das Geraet meldet die Verzoegerung nicht zurueck.",
+      "description": "Flanke und Entprellverzögerung eines MOD2-Eingangs gemeinsam setzen. Erfordert den beobachteten MOD2-Modus und Firmware 1.1.3 oder neuer. Das Gerät meldet die Verzögerung nicht zurück.",
       "fields": {
-        "device_id": {"name": "Geraet"},
+        "device_id": {"name": "Gerät"},
         "channel": {"name": "Eingangskanal"},
         "rising": {"name": "Steigende Flanke"},
-        "delay_milliseconds": {"name": "Verzoegerung"}
+        "delay_milliseconds": {"name": "Verzögerung"}
       }
     },
     "cpl03lb_set_report_on_change": {
-      "name": "CPL03-LB-Aenderungsberichte konfigurieren",
-      "description": "MOD2-Aenderungsberichte und alle drei Schwellenwerte gemeinsam setzen. Erfordert den beobachteten MOD2-Modus und Firmware 1.1.1 oder neuer. Die Schwellenwerte werden vom Geraet nicht zurueckgemeldet.",
+      "name": "CPL03-LB-Änderungsberichte konfigurieren",
+      "description": "MOD2-Änderungsberichte und alle drei Schwellenwerte gemeinsam setzen. Erfordert den beobachteten MOD2-Modus und Firmware 1.1.1 oder neuer. Die Schwellenwerte werden vom Gerät nicht zurückgemeldet.",
       "fields": {
-        "device_id": {"name": "Geraet"},
+        "device_id": {"name": "Gerät"},
         "enabled": {"name": "Aktiviert"},
         "pa8_threshold": {"name": "PA8-Schwellenwert"},
         "pa4_threshold": {"name": "PA4-Schwellenwert"},
@@ -23,9 +23,9 @@
     },
     "lt22222l_set_input_trigger": {
       "name": "LT-22222-L-Eingang konfigurieren",
-      "description": "Eingangskanal, Flanke und Mindestdauer gemeinsam setzen. Flanke 2 (beide) ist nur in Modus 1 verfuegbar. Das Geraet meldet die Triggereinstellungen nicht zurueck.",
+      "description": "Eingangskanal, Flanke und Mindestdauer gemeinsam setzen. Flanke 2 (beide) ist nur in Modus 1 verfügbar. Das Gerät meldet die Triggereinstellungen nicht zurück.",
       "fields": {
-        "device_id": {"name": "Geraet"},
+        "device_id": {"name": "Gerät"},
         "channel": {"name": "Eingangskanal"},
         "edge": {"name": "Triggerflanke"},
         "duration_milliseconds": {"name": "Mindestdauer"}
@@ -33,9 +33,9 @@
     },
     "lt22222l_set_analog_trigger_limits": {
       "name": "LT-22222-L-Analoggrenzen konfigurieren",
-      "description": "Messeinheit und alle vier unteren/oberen Schwellenwerte gemeinsam setzen. Grenzen werden nicht zurueckgemeldet; null deaktiviert die jeweilige Grenze.",
+      "description": "Messeinheit und alle vier unteren/oberen Schwellenwerte gemeinsam setzen. Grenzen werden nicht zurückgemeldet; null deaktiviert die jeweilige Grenze.",
       "fields": {
-        "device_id": {"name": "Geraet"},
+        "device_id": {"name": "Gerät"},
         "current": {"name": "Strommessung"},
         "low1": {"name": "Untere Grenze 1"},
         "high1": {"name": "Obere Grenze 1"},
@@ -45,23 +45,23 @@
     },
     "lt22222l_set_digital_output_timed": {
       "name": "Zeitgesteuerten LT-22222-L-Digitalausgang setzen",
-      "description": "Einen Digitalausgang, Rueckstell-/Umkehrverhalten und Dauer gemeinsam setzen. Das Geraet meldet diese Einstellungen nicht zurueck.",
+      "description": "Einen Digitalausgang, Rückstell-/Umkehrverhalten und Dauer gemeinsam setzen. Das Gerät meldet diese Einstellungen nicht zurück.",
       "fields": {
-        "device_id": {"name": "Geraet"},
+        "device_id": {"name": "Gerät"},
         "channel": {"name": "Ausgangskanal"},
         "on": {"name": "Einschalten"},
-        "revert": {"name": "Nach Ablauf zurueckstellen"},
+        "revert": {"name": "Nach Ablauf zurückstellen"},
         "milliseconds": {"name": "Dauer"}
       }
     },
     "lt22222l_set_relays_timed": {
       "name": "Zeitgesteuerte LT-22222-L-Relais setzen",
-      "description": "Beide Relaiszustaende sowie gemeinsames Rueckstell-/Umkehrverhalten und Dauer zusammen setzen. Das Geraet meldet diese Einstellungen nicht zurueck.",
+      "description": "Beide Relaiszustände sowie gemeinsames Rückstell-/Umkehrverhalten und Dauer zusammen setzen. Das Gerät meldet diese Einstellungen nicht zurück.",
       "fields": {
-        "device_id": {"name": "Geraet"},
+        "device_id": {"name": "Gerät"},
         "relay1": {"name": "Relais 1 ein"},
         "relay2": {"name": "Relais 2 ein"},
-        "revert": {"name": "Nach Ablauf zurueckstellen"},
+        "revert": {"name": "Nach Ablauf zurückstellen"},
         "milliseconds": {"name": "Dauer"}
       }
     }
@@ -70,22 +70,22 @@
     "abort": {
       "already_configured": "Dragino ist bereits konfiguriert",
       "no_lorawan_connections": "Richte zuerst eine LoRaWAN-Verbindung ein.",
-      "no_supported_devices": "In deinen LoRaWAN-Verbindungen wurden keine unterst\u00fctzten Dragino-Ger\u00e4te gefunden.",
+      "no_supported_devices": "In deinen LoRaWAN-Verbindungen wurden keine unterstützten Dragino-Geräte gefunden.",
       "single_instance_allowed": "Dragino ist bereits konfiguriert"
     },
     "step": {
       "confirm": {
-        "description": "Richte Dragino-Ger\u00e4te aus deinen LoRaWAN-Verbindungen ein."
+        "description": "Richte Dragino-Geräte aus deinen LoRaWAN-Verbindungen ein."
       }
     }
   },
   "entity": {
     "binary_sensor": {
       "contact_open": {
-        "name": "\u00d6ffnung"
+        "name": "Öffnung"
       },
       "door": {
-        "name": "T\u00fcr"
+        "name": "Tür"
       },
       "moisture": {
         "name": "Feuchtigkeit"
@@ -106,7 +106,7 @@
         "name": "Digitaleingang {channel}"
       },
       "door_open_alarm": {
-        "name": "Alarm bei offener T\u00fcr"
+        "name": "Alarm bei offener Tür"
       },
       "ultrasonic_probe": {
         "name": "Ultraschallsonde"
@@ -115,37 +115,37 @@
         "name": "Externe Sonde"
       },
       "supports_interrupt_mode": {
-        "name": "Firmware unterstuetzt Interrupt-Modus"
+        "name": "Firmware unterstützt Interrupt-Modus"
       },
       "supports_report_on_change": {
-        "name": "Firmware unterstuetzt Meldung bei Aenderung"
+        "name": "Firmware unterstützt Meldung bei Änderung"
       },
       "supports_people_counting": {
-        "name": "Firmware unterstuetzt Personenzaehlung"
+        "name": "Firmware unterstützt Personenzählung"
       },
       "counts_are_cumulative": {
-        "name": "Zaehlungen kumulativ"
+        "name": "Zählungen kumulativ"
       },
       "tdc_interval": {
         "name": "Periodische Meldung"
       },
       "pa8_triggered": {
-        "name": "PA8 ausgeloest"
+        "name": "PA8 ausgelöst"
       },
       "pa4_triggered": {
-        "name": "PA4 ausgeloest"
+        "name": "PA4 ausgelöst"
       },
       "pb15_triggered": {
-        "name": "PB15 ausgeloest"
+        "name": "PB15 ausgelöst"
       },
       "timeout_alarm_enabled": {
-        "name": "Zeitueberschreitungsalarm konfiguriert"
+        "name": "Zeitüberschreitungsalarm konfiguriert"
       },
       "supports_extended_payload": {
-        "name": "Unterstuetzt erweiterte Nutzdaten"
+        "name": "Unterstützt erweiterte Nutzdaten"
       },
       "supports_edc": {
-        "name": "Firmware unterstuetzt EDC"
+        "name": "Firmware unterstützt EDC"
       },
       "external_input": {
         "name": "Externer Eingang"
@@ -163,37 +163,37 @@
         "name": "Zeitsynchronisierung angefordert"
       },
       "supports_external_modes": {
-        "name": "Unterstuetzt externe Modi"
+        "name": "Unterstützt externe Modi"
       },
       "supports_extended_external_modes": {
-        "name": "Unterstuetzt erweiterte externe Modi"
+        "name": "Unterstützt erweiterte externe Modi"
       },
       "time_sync_ok": {
         "name": "Zeitsynchronisierungs-Flag"
       },
       "supports_alarm_configuration": {
-        "name": "Unterstuetzt Alarmkonfiguration"
+        "name": "Unterstützt Alarmkonfiguration"
       },
       "supports_additional_probe_ids": {
-        "name": "Unterstuetzt weitere Fuehlerkennungen"
+        "name": "Unterstützt weitere Fühlerkennungen"
       },
       "sensor_flag": {
         "name": "Sensor-erkannt-Flag"
       },
       "supports_raw_mode": {
-        "name": "Unterstuetzt Rohdatenmodus"
+        "name": "Unterstützt Rohdatenmodus"
       },
       "first_after_join": {
         "name": "Erste Meldung nach Join"
       },
       "supports_long_latch": {
-        "name": "Unterstuetzt lange Ausgangshaltezeit"
+        "name": "Unterstützt lange Ausgangshaltezeit"
       },
       "supports_saved_outputs": {
-        "name": "Unterstuetzt gespeicherte Ausgaenge"
+        "name": "Unterstützt gespeicherte Ausgänge"
       },
       "timeout_alarm_monitored_open": {
-        "name": "Zeitueberschreitung ueberwacht offenen Kontakt"
+        "name": "Zeitüberschreitung überwacht offenen Kontakt"
       }
     },
     "sensor": {
@@ -204,10 +204,10 @@
         "name": "Luftfeuchtigkeit"
       },
       "illuminance": {
-        "name": "Beleuchtungsst\u00e4rke"
+        "name": "Beleuchtungsstärke"
       },
       "rssi": {
-        "name": "Signalst\u00e4rke"
+        "name": "Signalstärke"
       },
       "temperature": {
         "name": "Temperatur"
@@ -216,9 +216,9 @@
         "name": "Betriebsart",
         "state": {
           "cpl01": "Einzelner Kontakt",
-          "cpl03": "Drei Impulsz\u00e4hler",
-          "interrupt": "Drei Kontakteing\u00e4nge",
-          "people": "Richtungsabhaengige Personenzaehler"
+          "cpl03": "Drei Impulszähler",
+          "interrupt": "Drei Kontakteingänge",
+          "people": "Richtungsabhängige Personenzähler"
         }
       },
       "firmware_version": {
@@ -240,16 +240,16 @@
         "name": "Batteriespannung"
       },
       "current": {
-        "name": "Stromst\u00e4rke {channel}"
+        "name": "Stromstärke {channel}"
       },
       "distance": {
         "name": "Entfernung"
       },
       "digital_count": {
-        "name": "Digitaler Z\u00e4hler {channel}"
+        "name": "Digitaler Zähler {channel}"
       },
       "external_count": {
-        "name": "Externer Z\u00e4hler"
+        "name": "Externer Zähler"
       },
       "external_humidity": {
         "name": "Externe Luftfeuchtigkeit"
@@ -264,7 +264,7 @@
         "name": "Spannung {channel}"
       },
       "voltage_count": {
-        "name": "Spannungsz\u00e4hler {channel}"
+        "name": "Spannungszähler {channel}"
       },
       "event_count": {
         "name": "Ereignisanzahl"
@@ -279,31 +279,31 @@
         "name": "Bodentemperatur"
       },
       "soil_conductivity": {
-        "name": "Bodenleitf\u00e4higkeit"
+        "name": "Bodenleitfähigkeit"
       },
       "snr": {
-        "name": "Signal-Rausch-Verh\u00e4ltnis"
+        "name": "Signal-Rausch-Verhältnis"
       },
       "pa8_to_pa4_count": {
-        "name": "Zaehlung PA8 nach PA4"
+        "name": "Zählung PA8 nach PA4"
       },
       "pa4_to_pa8_count": {
-        "name": "Zaehlung PA4 nach PA8"
+        "name": "Zählung PA4 nach PA8"
       },
       "device_time_seconds": {
-        "name": "Geraetezeit in Sekunden"
+        "name": "Gerätezeit in Sekunden"
       },
       "calculate_flag": {
         "name": "Berechnungs-Flag"
       },
       "trigger1_mode": {
-        "name": "Ausloesemodus 1"
+        "name": "Auslösemodus 1"
       },
       "roc_flags": {
-        "name": "Flags fuer Meldung bei Aenderung"
+        "name": "Flags für Meldung bei Änderung"
       },
       "roc_byte": {
-        "name": "Byte fuer Meldung bei Aenderung"
+        "name": "Byte für Meldung bei Änderung"
       },
       "interrupt_reserved_hex": {
         "name": "Reservierte Interrupt-Bytes"
@@ -318,22 +318,22 @@
         "name": "Teilbandkennung"
       },
       "pa8_trigger_selector": {
-        "name": "PA8-Ausloeserauswahl"
+        "name": "PA8-Auslöserauswahl"
       },
       "pa4_trigger_selector": {
-        "name": "PA4-Ausloeserauswahl"
+        "name": "PA4-Auslöserauswahl"
       },
       "pb15_trigger_selector": {
-        "name": "PB15-Ausloeserauswahl"
+        "name": "PB15-Auslöserauswahl"
       },
       "work_mode": {
         "name": "Betriebsmodus"
       },
       "edc_count_mode": {
-        "name": "EDC-Zaehlauswahl"
+        "name": "EDC-Zählauswahl"
       },
       "edc_count": {
-        "name": "EDC-Zaehlung"
+        "name": "EDC-Zählung"
       },
       "external_sensor_type": {
         "name": "Externer Sensortyp"
@@ -384,25 +384,25 @@
         "name": "Interrupt-Flags"
       },
       "soil_dielectric_constant": {
-        "name": "Dielektrizitaetskonstante des Bodens"
+        "name": "Dielektrizitätskonstante des Bodens"
       },
       "raw_soil_moisture": {
         "name": "Roh-Bodenfeuchte"
       },
       "raw_soil_conductivity": {
-        "name": "Roh-Bodenleitfaehigkeit"
+        "name": "Roh-Bodenleitfähigkeit"
       },
       "analog_trigger_enabled_flags": {
-        "name": "Flags aktivierter Analogausloeser"
+        "name": "Flags aktivierter Analogauslöser"
       },
       "analog_trigger_occurrence_flags": {
-        "name": "Flags ausgeloester Analogausloeser"
+        "name": "Flags ausgelöster Analogauslöser"
       },
       "digital_trigger_enabled_flags": {
-        "name": "Flags aktivierter Digitalausloeser"
+        "name": "Flags aktivierter Digitalauslöser"
       },
       "digital_trigger_occurrence_flags": {
-        "name": "Flags ausgeloester Digitalausloeser"
+        "name": "Flags ausgelöster Digitalauslöser"
       }
     },
     "switch": {
@@ -416,16 +416,16 @@
         "name": "Ereignismeldung"
       },
       "timeout_alarm_monitored_open": {
-        "name": "Zeitueberschreitung ueberwacht offenen Kontakt"
+        "name": "Zeitüberschreitung überwacht offenen Kontakt"
       },
       "cumulative_counting": {
-        "name": "Kumulative Zaehlung"
+        "name": "Kumulative Zählung"
       },
       "time_sync": {
         "name": "Zeitsynchronisierung"
       },
       "confirmed_uplinks": {
-        "name": "Bestaetigte Uplinks"
+        "name": "Bestätigte Uplinks"
       },
       "probe_id_reporting": {
         "name": "DS18B20-Kennung melden"
@@ -437,21 +437,21 @@
         "name": "TMP117-Kennung melden"
       },
       "trigger_mode": {
-        "name": "Zusaetzlicher Ausloesemodus"
+        "name": "Zusätzlicher Auslösemodus"
       }
     },
     "button": {
       "request_device_status": {
-        "name": "Ger\u00e4testatus anfordern"
+        "name": "Gerätestatus anfordern"
       },
       "request_reset": {
-        "name": "Zur\u00fccksetzen anfordern"
+        "name": "Zurücksetzen anfordern"
       },
       "request_configuration": {
         "name": "Konfiguration anfordern"
       },
       "clear_counts": {
-        "name": "Alle Zaehler loeschen"
+        "name": "Alle Zähler löschen"
       },
       "request_external_sensor_id": {
         "name": "ID externer Sensor anfordern"
@@ -463,7 +463,7 @@
         "name": "Live-Daten anfordern"
       },
       "request_trigger_settings": {
-        "name": "Ausloeseeinstellungen anfordern"
+        "name": "Auslöseeinstellungen anfordern"
       }
     },
     "event": {
@@ -472,7 +472,7 @@
         "state_attributes": {
           "event_type": {
             "state": {
-              "triggered": "Ausgel\u00f6st"
+              "triggered": "Ausgelöst"
             }
           }
         }
@@ -486,55 +486,55 @@
         "name": "Dauer 5-V-Ausgang"
       },
       "random_time_offset": {
-        "name": "Zufaelliger Zeitversatz"
+        "name": "Zufälliger Zeitversatz"
       },
       "timeout_alarm_seconds": {
-        "name": "Dauer Zeitueberschreitungsalarm"
+        "name": "Dauer Zeitüberschreitungsalarm"
       },
       "timeout_alarm_repeat_interval": {
-        "name": "Wiederholintervall Zeitueberschreitungsalarm"
+        "name": "Wiederholintervall Zeitüberschreitungsalarm"
       },
       "set_calculate_flag": {
         "name": "Berechnungs-Flag"
       },
       "set_pa8_count": {
-        "name": "Zaehlerwert PA8 oder Einzelkontakt"
+        "name": "Zählerwert PA8 oder Einzelkontakt"
       },
       "set_pa4_count": {
-        "name": "Zaehlerwert PA4"
+        "name": "Zählerwert PA4"
       },
       "set_pb15_count": {
-        "name": "Zaehlerwert PB15"
+        "name": "Zählerwert PB15"
       },
       "open_timeout_alarm": {
-        "name": "Alarm bei zu lange offener Tuer"
+        "name": "Alarm bei zu lange offener Tür"
       },
       "set_adc_mode_power_duration": {
         "name": "Versorgungsdauer im ADC-Modus setzen"
       },
       "set_external_count": {
-        "name": "Externen Zaehler setzen"
+        "name": "Externen Zähler setzen"
       },
       "trigger_interval": {
-        "name": "Ausloeseintervall"
+        "name": "Auslöseintervall"
       },
       "save_interval": {
         "name": "Flash-Speicherintervall"
       },
       "set_digital_count_1": {
-        "name": "Digitalzaehler 1 setzen"
+        "name": "Digitalzähler 1 setzen"
       },
       "set_digital_count_2": {
-        "name": "Digitalzaehler 2 setzen"
+        "name": "Digitalzähler 2 setzen"
       },
       "set_voltage_count": {
-        "name": "Spannungszaehler setzen"
+        "name": "Spannungszähler setzen"
       },
       "set_voltage_count_threshold_above": {
-        "name": "Spannungszaehler-Schwelle oberhalb setzen"
+        "name": "Spannungszähler-Schwelle oberhalb setzen"
       },
       "set_voltage_count_threshold_below": {
-        "name": "Spannungszaehler-Schwelle unterhalb setzen"
+        "name": "Spannungszähler-Schwelle unterhalb setzen"
       }
     },
     "select": {
@@ -548,19 +548,19 @@
         "name": "Betriebsmodus"
       },
       "digital_triggers": {
-        "name": "Digitale Ausloeseeingaenge"
+        "name": "Digitale Auslöseeingänge"
       }
     }
   },
   "exceptions": {
     "command_queue_timeout": {
-      "message": "Zeit\u00fcberschreitung beim Einreihen des Befehls. Er befindet sich m\u00f6glicherweise noch in der Warteschlange des Netzwerkservers."
+      "message": "Zeitüberschreitung beim Einreihen des Befehls. Er befindet sich möglicherweise noch in der Warteschlange des Netzwerkservers."
     },
     "command_failed": {
-      "message": "Der Befehl konnte nicht gesendet werden. Pr\u00fcfe die LoRaWAN-Verbindung und die Schreibberechtigung des API-Schl\u00fcssels."
+      "message": "Der Befehl konnte nicht gesendet werden. Prüfe die LoRaWAN-Verbindung und die Schreibberechtigung des API-Schlüssels."
     },
     "command_timeout": {
-      "message": "Zeit\u00fcberschreitung beim Warten auf die Best\u00e4tigung des Ger\u00e4ts."
+      "message": "Zeitüberschreitung beim Warten auf die Bestätigung des Geräts."
     },
     "interval_whole_seconds": {
       "message": "Das Meldeintervall muss einer ganzen Anzahl von Sekunden entsprechen."
