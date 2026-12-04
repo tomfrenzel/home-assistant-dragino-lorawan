@@ -25,12 +25,8 @@ balloobbot repository. Please submit issues and pull requests here.
 To install manually, copy `custom_components/dragino_lorawan` into your Home
 Assistant `config/custom_components` directory and restart.
 
-### Unreleased library support on this branch
+### Device support
 
-This development branch pins `dragino-lorawan` to commit
-`93e14f90c6282fb66613f217b1ebdb831279c88f`, not the published 0.2.0 package.
-Home Assistant installs that exact Git revision; Git and access to GitHub are
-required. No library or integration release is implied.
 
 All nine supported models now expose additional typed measurements, diagnostics,
 capability flags, requests and safely representable configuration controls.

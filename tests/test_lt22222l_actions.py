@@ -7,6 +7,7 @@ from homeassistant.components.lorawan import device_identifier
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers.service import async_get_all_descriptions
 from lorawan_connection import DeviceDescriptor, UplinkEvent
 from lorawan_connection.mock import MockConnection
 import pytest
@@ -119,16 +120,21 @@ async def test_lt22222l_atomic_actions(
     assert downlink.data.hex() == "a9001101110064"
 
     mock_connection.downlinks.clear()
+    data = {
+        "device_id": setup_lt22222l,
+        "relay1": True,
+        "relay2": False,
+        "revert": True,
+        "milliseconds": 100,
+    }
+    descriptions = await async_get_all_descriptions(hass)
+    fields = descriptions[DOMAIN]["lt22222l_set_relays_timed"]["fields"]
+    assert set(fields) == data.keys()
+    assert all(field["required"] for field in fields.values())
     await hass.services.async_call(
         DOMAIN,
         "lt22222l_set_relays_timed",
-        {
-            "device_id": setup_lt22222l,
-            "relay1": True,
-            "relay2": False,
-            "revert": True,
-            "milliseconds": 100,
-        },
+        data,
         blocking=True,
     )
     (downlink,) = mock_connection.downlinks.values()

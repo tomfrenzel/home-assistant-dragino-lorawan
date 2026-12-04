@@ -24,11 +24,6 @@ Runtime requirements in the integration manifest must match the development
 dependency pins in `pyproject.toml`. CI checks both dependency and release versions
 with `python3 script/check_release_versions.py`.
 
-The all-device entity baseline is integration commit `8d2b823` and library
-commit `93e14f90c6282fb66613f217b1ebdb831279c88f`. This branch deliberately
-uses a full Git revision requirement for the unreleased library in both
-dependency manifests and the lock. Do not substitute the published package
-with the same version: its API differs.
 
 Device-local catalogs live in `custom_components/dragino_lorawan/models`.
 They use typed getters and library commands, not payload decoding or opcode

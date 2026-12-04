@@ -7,6 +7,7 @@ from homeassistant.components.lorawan import device_identifier
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers.service import async_get_all_descriptions
 from lorawan_connection import DeviceDescriptor, UplinkEvent
 from lorawan_connection.mock import MockConnection
 import pytest
@@ -96,16 +97,21 @@ async def test_cpl03lb_atomic_actions(
     assert downlink.data.hex() == "a402010014"
 
     mock_connection.downlinks.clear()
+    data = {
+        "device_id": setup_cpl03lb,
+        "enabled": True,
+        "pa8_threshold": 600,
+        "pa4_threshold": 0,
+        "pb15_threshold": 0,
+    }
+    descriptions = await async_get_all_descriptions(hass)
+    fields = descriptions[DOMAIN]["cpl03lb_set_report_on_change"]["fields"]
+    assert set(fields) == data.keys()
+    assert all(field["required"] for field in fields.values())
     await hass.services.async_call(
         DOMAIN,
         "cpl03lb_set_report_on_change",
-        {
-            "device_id": setup_cpl03lb,
-            "enabled": True,
-            "pa8_threshold": 600,
-            "pa4_threshold": 0,
-            "pb15_threshold": 0,
-        },
+        data,
         blocking=True,
     )
     (downlink,) = mock_connection.downlinks.values()

@@ -926,10 +926,14 @@ wheels = [
 
 [[package]]
 name = "dragino-lorawan"
-version = "0.2.0"
-source = { git = "https://github.com/tomfrenzel/dragino-lorawan.git?rev=93e14f90c6282fb66613f217b1ebdb831279c88f#93e14f90c6282fb66613f217b1ebdb831279c88f" }
+version = "0.3.0"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "lorawan-connection" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/fd/c8/cadb67308a65cf9dda7046a4bca07d306c936bde5d8ab244208e4acb66d8/dragino_lorawan-0.3.0.tar.gz", hash = "sha256:92016b343ee48aab45ec4210a369febfeb1eb10cb769453e0ed32c450e6571e6", size = 59855, upload-time = "2026-12-04T19:55:03.338Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f1/08/23546cadb10347b56f038d307c90e9cf4ff883e4ffc0bd66fbcf7b154876/dragino_lorawan-0.3.0-py3-none-any.whl", hash = "sha256:3c30efb48cc0c2d7261a98b109e69ad0fbc3d6883b93358a14140a7c7f12a6a4", size = 48739, upload-time = "2026-12-04T19:55:01.96Z" },
 ]
 
 [[package]]
@@ -1253,7 +1257,7 @@ dev = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "dragino-lorawan", git = "https://github.com/tomfrenzel/dragino-lorawan.git?rev=93e14f90c6282fb66613f217b1ebdb831279c88f" },
+    { name = "dragino-lorawan", specifier = "==0.3.0" },
     { name = "ha-ffmpeg" },
     { name = "hassil" },
     { name = "homeassistant", git = "https://github.com/home-assistant/core?rev=8e864cd3f180dbbe7fba8fcf29138cb0d3b0b988" },

@@ -61,6 +61,26 @@ cpl03lb_set_report_on_change:
           max: 65535
           step: 1
           mode: box
+    pa4_threshold:
+      name: PA4 threshold
+      description: PA4 count increment threshold.
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 65535
+          step: 1
+          mode: box
+    pb15_threshold:
+      name: PB15 threshold
+      description: PB15 count increment threshold.
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 65535
+          step: 1
+          mode: box
 
 lt22222l_set_input_trigger:
   name: Set LT-22222-L input trigger
@@ -238,24 +258,4 @@ lt22222l_set_relays_timed:
           max: 4294967295
           step: 1
           unit_of_measurement: ms
-          mode: box
-    pa4_threshold:
-      name: PA4 threshold
-      description: PA4 count increment threshold.
-      required: true
-      selector:
-        number:
-          min: 0
-          max: 65535
-          step: 1
-          mode: box
-    pb15_threshold:
-      name: PB15 threshold
-      description: PB15 count increment threshold.
-      required: true
-      selector:
-        number:
-          min: 0
-          max: 65535
-          step: 1
           mode: box
