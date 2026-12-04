@@ -107,7 +107,8 @@ SPECS = (
             native_unit_of_measurement=unit,
             supported=_modes(9, 10) if key == "device_time_seconds" else None,
             entity_category=EntityCategory.DIAGNOSTIC,
-            entity_registry_enabled_default=False,
+            # The reported external sensor type is this model's work mode.
+            entity_registry_enabled_default=key == "external_sensor_type",
         )
         for key, name, value, unit in (
             (

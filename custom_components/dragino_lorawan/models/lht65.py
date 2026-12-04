@@ -98,7 +98,8 @@ SPECS = (
             value=value,
             supported=supported,
             entity_category=EntityCategory.DIAGNOSTIC,
-            entity_registry_enabled_default=False,
+            # The reported external sensor mode is this model's work mode.
+            entity_registry_enabled_default=key == "reported_external_sensor_mode",
         )
         for key, name, value, supported in (
             (

@@ -20,7 +20,7 @@ setting or replaces a live probe mode.
 | `external_input`, `external_interrupt` | Separate diagnostic binaries: electrical input level and interrupt reason, without imposed contact polarity. |
 | `external_sensor_disconnected` | Problem-class diagnostic binary, not an inferred alarm. |
 | `reported_battery_status` | Raw diagnostic sensor 0–3, never a battery percentage. |
-| `external_sensor_type` | Raw diagnostic sensor, independent of requested mode; unknown/unsupported selectors are preserved. |
+| `external_sensor_type` | Raw diagnostic sensor, independent of requested mode, enabled by default because it is this model's work mode; unknown/unsupported selectors are preserved. |
 | `external_status_flags` | Raw diagnostic mask of selector-byte bits 4–5. |
 | `device_time_seconds` | Raw Unix seconds diagnostic; zero is unset, nonzero does not prove clock accuracy. |
 | `time_sync_ok`, `time_sync_requested` | Diagnostic binaries, not a guarantee of clock correctness. |

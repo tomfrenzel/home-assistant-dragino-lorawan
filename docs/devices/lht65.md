@@ -20,7 +20,7 @@ not interpreted as undocumented configuration or alarms.
 | `external_input`, `external_interrupt` | Separate diagnostic binaries for electrical input level and uplink trigger reason. No contact inversion is imposed. |
 | `external_sensor_disconnected` | Problem-class diagnostic binary; unknown remains unknown. |
 | `reported_battery_status` | Raw diagnostic sensor, 0–3; not a percentage. |
-| `external_sensor_mode` | Raw `reported_external_sensor_mode` diagnostic sensor. The mode select reports only supported parameterless options. Unknown/other selectors remain visible on the raw sensor. |
+| `external_sensor_mode` | Raw `reported_external_sensor_mode` diagnostic sensor, enabled by default because it is this model's work mode. The mode select reports only supported parameterless options. Unknown/other selectors remain visible on the raw sensor. |
 | `device_time_seconds` | Raw Unix-seconds diagnostic sensor. Zero means unset; it is deliberately not converted to a timestamp implying clock accuracy. |
 | `time_sync_succeeded`, `time_sync_requested` | Independent diagnostic binaries in timestamp mode. These bits do not establish clock accuracy. |
 | `supports_external_modes`, `supports_extended_external_modes` | Diagnostic binaries. Library evidence from accepted live modes proves minimum firmware 1.7/1.8 respectively; otherwise unknown, not false. Evidence is instance-local. |
