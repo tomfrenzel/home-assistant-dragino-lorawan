@@ -1,16 +1,25 @@
 # LWL02 Home Assistant entities
 
-This catalog follows the local `dragino-lorawan` LWL02 model and
-`docs/devices/lwl02.md`. Tests use synthetic protocol vectors, not hardware
-captures. English fallback names accompany matching entity-key translations.
+[Setup and shared behavior](../../README.md) |
+[Library protocol reference (0.3.0)](https://github.com/tomfrenzel/dragino-lorawan/blob/0.3.0/docs/devices/lwl02.md)
+
+## Defaults and battery
+
+Moisture, alarm, battery percentage/voltage, reporting interval, event reporting
+and reset are enabled by default. Combined-mode door, work mode, event count
+and last duration are disabled.
+
+Battery percentage prefers a LoRaWAN device-status report. Otherwise it is
+estimated from voltage: 2.1 V is 0% and 3.1 V is 100%, clamped to that range.
+This estimate is not measured state of charge.
 
 ## Public reported-property inventory
 
 | Library property | Representation / limitation |
 | --- | --- |
-| `active`, `door_open`, `alarm` | Existing mode-aware moisture, contact and alarm binary sensors; not duplicated. Moisture uses the leak bit, contact the separate combined-mode door bit, regardless of legacy reversed UI mode handling |
-| `battery_voltage`, inherited `battery_percentage` | Existing voltage and estimated battery sensors; percentage is voltage-derived, not measured state of charge |
-| `event_count`, `last_duration` | Existing device count and last-duration sensors, minutes; unavailable once combined mode is observed. No fabricated cumulative totals |
+| `active`, `door_open`, `alarm` | Moisture, door and alarm binary sensors. Moisture uses the leak bit, door the separate combined-mode contact bit |
+| `battery_voltage`, inherited `battery_percentage` | Voltage sensor and battery percentage with the fallback described above |
+| `event_count`, `last_duration` | Event count uses cumulative statistics; last duration is in minutes. Both are unavailable once combined mode is observed; no local reset or rollover correction |
 | `work_mode` | Diagnostic sensor: `leak`, `combined`, or unknown. Disabled by default because the mode cannot be changed. The combined-only door contact is disabled by default too |
 | Inherited `rssi`, `snr` | Existing gateway signal diagnostics |
 | `value_received_at(name)` | Per-field network receive time in the library, not command confirmation or device measurement time; no extra entities |
@@ -35,9 +44,9 @@ uplink; no firmware sensor is fabricated.
 | `async_reset_count()` | Explicit `request_reset` button, all modes as permitted by the library; does not clear counters locally |
 | Inherited `async_send_downlink(...)`, lifecycle/listener methods | Infrastructure only; no arbitrary-command entity |
 
-The catalog replaces the old interval/reset implementations with the same
-keys. The interval now remains unknown after submission, rather than showing
-the last requested number as confirmed state. Write-only controls retain
+Reporting interval and event reporting remain unknown after submission.
+**Request reset** clears the device's event count and last leak duration;
+displayed values change only after a report. Write-only controls retain
 `last_requested`, `readback="write_only"` and
 `request_is_confirmation=false`. Restored requests likewise are not readback.
 All commands enqueue unconfirmed on FPort 1. Queue completion, TX and ACK do

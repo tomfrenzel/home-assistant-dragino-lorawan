@@ -1,8 +1,19 @@
 # LHT52 Home Assistant entities
 
-This catalog uses the typed LHT52 API in `dragino-lorawan` current main.
-Protocol vectors are tested; **no hardware validation has been performed**.
-See the [library protocol contract](https://github.com/tomfrenzel/dragino-lorawan/blob/main/docs/devices/lht52.md).
+[Setup and shared behavior](../../README.md) |
+[Library protocol reference (0.3.0)](https://github.com/tomfrenzel/dragino-lorawan/blob/0.3.0/docs/devices/lht52.md)
+
+## Readings and defaults
+
+Internal temperature/humidity, external-probe connectivity, battery
+percentage/voltage, firmware, configuration controls and request buttons are
+enabled by default. External temperature and other diagnostic sensors are
+disabled.
+
+Live readings do not include battery voltage. Firmware and voltage arrive in
+the FPort 5 status report, sent after joining and every 12 hours, or requested
+with **Request device status**. Battery percentage separately requires a LoRaWAN
+device-status report.
 
 ## Public properties
 

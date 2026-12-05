@@ -1,18 +1,26 @@
 # LHT65N Home Assistant entity contract
 
-This catalog uses the independent `LHT65N` typed model. It does not inherit
-original-LHT65 entity behavior. Existing measurements, external humidity,
-firmware and the device-status button remain in their existing platforms;
-supplementary entities use English names and key-based translation/identity.
+[Setup and shared behavior](../../README.md) |
+[Library protocol reference (0.3.0)](https://github.com/tomfrenzel/dragino-lorawan/blob/0.3.0/docs/devices/lht65n.md)
+
+LHT65N has an independent model; do not apply [LHT65](lht65.md) command formats.
+It is supported through ChirpStack only.
+
+## Defaults
+
+Internal temperature/humidity, external temperature, battery percentage/voltage,
+firmware, reported external sensor type, probe-disconnection status, reporting
+interval and request buttons are enabled by default. External humidity
+(SHT31), illuminance, external voltage/count, other diagnostics and other
+configuration controls are disabled; enable the entities matching your probe.
 
 ## Live data and reported configuration
 
 Unknown/absent values remain unknown. Once an external sensor type is
 observed, probe readings that type does not supply are unavailable; this also
-hides values the library keeps from an earlier type. New diagnostic entities are
-disabled by default. Status, alarm configuration, probe identifiers and live
-readings retain independent library freshness; none confirms an unreported
-setting or replaces a live probe mode.
+hides values the library keeps from an earlier type. Status, alarm configuration,
+probe identifiers and live readings retain independent library freshness; none
+confirms an unreported setting or replaces a live probe mode.
 
 | Library property | Home Assistant exposure |
 | --- | --- |
@@ -44,7 +52,7 @@ write-only configuration.
 
 | Library command | Entity / range / applicability / readback |
 | --- | --- |
-| `async_request_device_status()` | Existing `button.request_device_status`, retained without a duplicate. |
+| `async_request_device_status()` | `button.request_device_status`; queues `26 01` on FPort 2. The FPort 5 reply supplies firmware and battery voltage, not battery percentage. |
 | `async_request_alarm_configuration()` | `button.request_alarm_configuration`; available only when firmware capability is true. Reports arrive separately on FPort 8; no automatic query is made. |
 | `async_set_reporting_interval(seconds)` | `number.reporting_interval`, 1–16777215 s; write-only, enabled by default. |
 | `async_set_count(count)` | `number.set_external_count`, 0–4294967295; reported selector 8 and firmware capability true required. Reported count supplies readback; disabled by default. |
@@ -56,7 +64,7 @@ write-only configuration.
 | `async_set_external_sensor_mode(4, edge)` | Atomic select options `interrupt_both_edges`, `interrupt_falling`, `interrupt_rising` explicitly supply mode and edge 1/2/3. Firmware 1.3.0+ required. Edge has no readback; matching mode 4 does not set a reported select option. |
 | `async_set_external_sensor_mode(6, milliseconds)` | `number.set_adc_mode_power_duration`, 0–65535 ms, disabled by default, write-only. This explicitly selects ADC mode **and** sets the supplied power duration atomically; no fixed/default duration is substituted. |
 | `async_set_external_sensor_mode(8, edge)` | Atomic select options `count_falling`, `count_rising` supply mode 8 and edge 0/1, firmware 1.3.0+ required. Edge is not inferred from a count; reported select option remains unknown in mode 8. |
-| `async_set_confirmed_uplinks(enabled, max_retries, increment_frame_counter)` | UI orchestration blocker: three write-only parameters require explicit atomic request state and submission; independent switches/numbers would reset unreported companions. Not exposed. |
+| `async_set_confirmed_uplinks(enabled, max_retries, increment_frame_counter)` | Not exposed: all three write-only parameters need an atomic action; independent controls would overwrite unreported companions. |
 
 Library pending-mode guards remain authoritative: after mode submission starts,
 another mode request and mode-dependent commands fail until a fresh accepted
@@ -83,6 +91,5 @@ acceptance is not application confirmation and does not change reported state.
 
 ## Sources
 
-- [Library LHT65N protocol and integration contract](https://github.com/tomfrenzel/dragino-lorawan/blob/main/docs/devices/lht65n.md).
 - [Dragino LHT65N/S manual](https://docs.dragino.com/docs/LoRaWAN-End-Node/temperature-humidity-sensors/lht65n/).
 - [Official pinned LHT65N codec](https://github.com/dragino/dragino-end-node-decoder/blob/c7ef0db4b470fcf856f8695118a09489861613d0/LHT65N/LHT65N-ChiprstackV4-1.5.6_decoder.txt).

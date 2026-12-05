@@ -1,9 +1,26 @@
 # CPL03-LB Home Assistant entities
 
-This catalog follows the local `dragino-lorawan` CPL03-LB model and
-`docs/devices/cpl03-lb.md`. Protocol vectors in tests are synthetic, not
-hardware captures. All entities have English fallback names and translation
-keys equal to their entity keys.
+[Setup and shared behavior](../../README.md) |
+[Library protocol reference (0.3.0)](https://github.com/tomfrenzel/dragino-lorawan/blob/0.3.0/docs/devices/cpl03-lb.md)
+
+## Modes and defaults
+
+| Reported mode | Uplink port | Measurements |
+| --- | --- | --- |
+| `cpl01` (MOD1) | 2 | Single contact, alarm, pulse count and last event duration in seconds |
+| `cpl03` (MOD2) | 6 | PA8, PA4 and PB15 pulse counts |
+| `interrupt` (MOD3) | 7 | Three contact levels and separate trigger flags |
+| `people` (MOD4) | 8 | Two directional counts, not occupancy |
+
+Contact/alarm entities, directional counts, battery percentage/voltage, work mode,
+firmware and request buttons are enabled by default. Other diagnostic sensors
+are disabled. Configuration controls are enabled but may require reported mode,
+firmware or configuration. Counts use cumulative statistics only when
+`counts_are_cumulative` is true (`CMOD=SUM`), not for interval counts (`CMOD=PART`).
+Battery percentage requires a LoRaWAN device-status report; voltage comes from
+the port-5 reply.
+In single-contact mode, last event duration measures the open or closed period
+selected by the trigger configuration.
 
 ## Reported-property inventory
 
@@ -27,7 +44,7 @@ keys equal to their entity keys.
 | `timeout_alarm_enabled` | Diagnostic binary sensor indicating a nonzero reported timeout, not alarm occurrence |
 | `timeout_alarm_repeat_interval_minutes` | Reported `timeout_alarm_repeat_interval` number, minutes |
 | `pa8_trigger_selector`, `pa4_trigger_selector`, `pb15_trigger_selector` | Raw diagnostic selector sensors; conflicting protocol descriptions are not interpreted |
-| Inherited `battery_percentage`, `rssi`, `snr` | Existing battery/signal entities; battery percentage may be unknown and must not be fabricated from CPL voltage |
+| Inherited `battery_level`, `rssi`, `snr` | Shared battery/signal entities; battery percentage is not estimated from CPL voltage |
 | Inherited identity, descriptor, values, metadata, lifecycle/listener and transport properties | Integration infrastructure, not additional measurements |
 | `value_received_at(name)`, `metadata_received_at(name)` | Library freshness bookkeeping, not command confirmation or device measurement time; no separate entities |
 
@@ -46,8 +63,8 @@ to Home Assistant; an observed old mode does not bypass a pending transition.
 
 | Library command | Entity / bounds / limitation |
 | --- | --- |
-| `async_request_device_status()` | Existing `request_device_status` button |
-| `async_request_configuration()` | `request_configuration` diagnostic button |
+| `async_request_device_status()` | `request_device_status` button; queues `26 01`, with firmware and voltage returned on FPort 5, not battery percentage |
+| `async_request_configuration()` | `request_configuration` diagnostic button; requests the FPort 4 readback subset |
 | `async_set_work_mode(mode)` | `input_mode` select with only `cpl01`/`cpl03` choices mapped to 1/2; observed MOD3/MOD4 remain in the work-mode sensor, not selectable |
 | `async_set_reporting_interval(seconds)` | `reporting_interval`, 1..16777215 seconds; FPort 4 readback only |
 | `async_set_power_output_duration(milliseconds)` | Write-only `power_output_duration`, 0..65535 ms; changes external 5 V power |
@@ -76,5 +93,5 @@ Write-only controls remain unknown after success and carry `last_requested`,
 `readback="write_only"` and `request_is_confirmation=false` attributes.
 No history, MOD4 writes, people-count delay, LBT, ambiguous trigger encodings,
 time-zone/timestamp writes, radio configuration, credentials, factory reset
-or firmware flashing are invented. See the library protocol reference for
+or firmware flashing are exposed. See the library protocol reference for
 the conflicting/absent wire evidence.

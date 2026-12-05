@@ -1,8 +1,17 @@
 # LSE01 Home Assistant entities
 
-This catalog uses the typed LSE01 API in `dragino-lorawan` current main.
-Protocol vectors are tested; **no hardware validation has been performed**.
-See the [library protocol contract](https://github.com/tomfrenzel/dragino-lorawan/blob/main/docs/devices/lse01.md).
+[Setup and shared behavior](../../README.md) |
+[Library protocol reference (0.3.0)](https://github.com/tomfrenzel/dragino-lorawan/blob/0.3.0/docs/devices/lse01.md)
+
+## Readings and defaults
+
+Calibrated soil readings, dielectric constant, battery percentage/voltage,
+reported work mode, configuration controls and interrupt events are enabled by
+default. External DS18B20 temperature, raw soil moisture/conductivity and other
+diagnostics are disabled. Mode-incompatible readings are unavailable.
+
+Interrupt events fire for newly reported external-pin-triggered readings
+(`AT+INTMOD`), not scheduled reports or retransmitted older readings.
 
 ## Public properties
 

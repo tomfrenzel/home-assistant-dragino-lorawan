@@ -1,14 +1,25 @@
 # LDDS75 Home Assistant entities
 
-This catalog uses the typed LDDS75 API in `dragino-lorawan` current main.
-Protocol vectors are tested; **no hardware validation has been performed**.
-See the [library protocol contract](https://github.com/tomfrenzel/dragino-lorawan/blob/main/docs/devices/ldds75.md).
+[Setup and shared behavior](../../README.md) |
+[Library protocol reference (0.3.0)](https://github.com/tomfrenzel/dragino-lorawan/blob/0.3.0/docs/devices/ldds75.md)
+
+## Readings and defaults
+
+Distance, battery percentage/voltage, ultrasonic-probe connectivity, reporting
+interval and interrupt events are enabled by default. External DS18B20
+temperature and the extended-payload capability diagnostic are disabled.
+Distance values of 20 mm or less, including the missing-sensor value 0, remain
+unknown. Probe connectivity is supplied by the extended payload introduced in
+firmware 1.1.4.
+
+Interrupt events fire for newly reported external-pin-triggered readings
+(`AT+INTMOD`), not scheduled reports or retransmitted older readings.
 
 ## Public properties
 
 | Library property/API | Home Assistant mapping and semantics |
 | --- | --- |
-| `distance` | Existing distance sensor, millimetres. Invalid echoes remain unknown, not zero. |
+| `distance` | Distance sensor, millimetres. Invalid echoes remain unknown, not zero. |
 | `battery_voltage` | Existing voltage sensor, volts; not a computed battery percentage. |
 | `temperature` | Existing external-temperature sensor, Celsius; no invented disconnected-probe sentinel. |
 | `sensor_detected` | Existing diagnostic ultrasonic-probe binary sensor; unknown is not false. |

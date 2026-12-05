@@ -1,18 +1,25 @@
 # LHT65 Home Assistant entity contract
 
-This catalog targets the original `LHT65` library model, not LHT65N.
-The integration retains its existing measurement entities; the catalog only
-adds supplementary typed entities. Names are English and each new entity uses
-its key as its translation key and unique-ID suffix.
+[Setup and shared behavior](../../README.md) |
+[Library protocol reference (0.3.0)](https://github.com/tomfrenzel/dragino-lorawan/blob/0.3.0/docs/devices/lht65.md)
+
+This guide covers the original LHT65, not [LHT65N](lht65n.md).
+
+## Defaults
+
+Internal temperature/humidity, external temperature, battery percentage/voltage,
+reported external sensor mode, probe-disconnection status and reporting interval
+are enabled by default. Illuminance, external voltage/count, other diagnostics
+and other configuration controls are disabled; enable the entities matching
+your attached probe.
 
 ## Live data and reported configuration
 
 Unknown values remain unknown, never zero or false. Once an external sensor
 mode is observed, probe readings that mode does not supply (for example
 external temperature outside modes 1/9 or the interrupt inputs outside mode 4)
-are unavailable.
-Supplementary diagnostics are disabled by default. Raw selectors and flags are
-not interpreted as undocumented configuration or alarms.
+are unavailable. Raw selectors and flags are not interpreted as undocumented
+configuration or alarms.
 
 | Library property | Home Assistant exposure |
 | --- | --- |
@@ -72,5 +79,4 @@ ADC-mode number and mode select intentionally request their named modes.
 
 ## Sources
 
-- [Library LHT65 protocol and integration contract](https://github.com/tomfrenzel/dragino-lorawan/blob/main/docs/devices/lht65.md), including original-device firmware evidence and pending-mode rules.
 - [Dragino LHT65 manual](https://www.dragino.com/downloads/downloads/LHT65/UserManual/LHT65_Temperature_Humidity_Sensor_UserManual_v1.8.5.pdf).

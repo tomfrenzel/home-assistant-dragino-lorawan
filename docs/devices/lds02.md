@@ -1,16 +1,25 @@
 # LDS02 Home Assistant entities
 
-This catalog follows the local `dragino-lorawan` LDS02 model and
-`docs/devices/lds02.md`. Tests use synthetic protocol vectors, not hardware
-captures. English names accompany translation keys equal to entity keys.
+[Setup and shared behavior](../../README.md) |
+[Library protocol reference (0.3.0)](https://github.com/tomfrenzel/dragino-lorawan/blob/0.3.0/docs/devices/lds02.md)
+
+## Defaults and battery
+
+Door, alarm, battery percentage/voltage, EDC count and configuration controls
+are enabled by default. Combined-mode moisture, work mode, event count,
+last duration, EDC selector and EDC capability are disabled.
+
+Battery percentage prefers a LoRaWAN device-status report. Otherwise it is
+estimated from voltage: 2.1 V is 0% and 3.1 V is 100%, clamped to that range.
+This estimate is not measured state of charge.
 
 ## Public reported-property inventory
 
 | Library property | Representation / limitation |
 | --- | --- |
 | `active`, `water_leak`, `alarm` | Existing mode-aware door, moisture and alarm binary sensors; not duplicated. Combined-mode moisture is independent of door state; door reports clear moisture, which is then unavailable |
-| `battery_voltage`, inherited `battery_percentage` | Existing voltage and estimated battery sensors; percentage is voltage-derived, not measured state of charge |
-| `event_count`, `last_duration` | Existing device count and last-duration sensors, minutes; unavailable once combined mode is observed. Resets/rollovers are not reconstructed as cumulative totals |
+| `battery_voltage`, inherited `battery_percentage` | Voltage sensor and battery percentage with the fallback described above |
+| `event_count`, `last_duration` | Event count uses cumulative statistics; last duration is in minutes. Both are unavailable once combined mode is observed; no local reset or rollover correction |
 | `work_mode` | Diagnostic sensor: `door`, `combined`, or unknown. Disabled by default because the mode cannot be changed. The combined-only moisture sensor is disabled by default too |
 | `edc_count_mode` | Diagnostic `open`/`close` count selector, not current door state or confirmed EDC configuration |
 | `edc_count` | Sensor for the count associated with the latest accepted EDC selector; no cumulative statistics |
