@@ -35,6 +35,16 @@ def _modes(*modes: int) -> Callable[[LT22222L], bool]:
     return observed_mode_in(lambda d: d.mode, *modes)
 
 
+def _input_edge(value: object) -> int:
+    """Translate the action selector's named edge into the library enum."""
+    if isinstance(value, str):
+        try:
+            return {"falling": 0, "rising": 1, "both": 2}[value]
+        except KeyError as err:
+            raise vol.Invalid("Edge must be falling, rising, or both") from err
+    return strict_integer(0, 2)(value)
+
+
 _MODES = {
     "analog_digital_inputs": 1,
     "dual_digital_count": 2,
@@ -434,20 +444,6 @@ SPECS = (
         command=lambda d: d.async_clear_counts(),
         supported=lambda d: d.mode in (2, 3, 4, 5),
     ),
-)
-
-
-def _input_edge(value: object) -> int:
-    """Translate the action selector's named edge into the library enum."""
-    if isinstance(value, str):
-        try:
-            return {"falling": 0, "rising": 1, "both": 2}[value]
-        except KeyError as err:
-            raise vol.Invalid("Edge must be falling, rising, or both") from err
-    return strict_integer(0, 2)(value)
-
-
-ACTIONS = (
     ActionSpec[LT22222L](
         name="lt22222l_set_input_trigger",
         schema={
