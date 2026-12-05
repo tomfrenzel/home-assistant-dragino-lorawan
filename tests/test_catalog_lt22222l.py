@@ -13,6 +13,7 @@ from lorawan_connection.mock import MockConnection
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
+from custom_components.dragino_lorawan.model_entities import ActionSpec
 from custom_components.dragino_lorawan.models.lt22222l import SPECS
 
 
@@ -123,7 +124,7 @@ async def test_diagnostic_report_isolation(
         hass.states.get(entity_id("binary_sensor", "supports_saved_outputs")).state
         == "on"
     )
-    keys = [spec.key for spec in SPECS]
+    keys = [spec.key for spec in SPECS if not isinstance(spec, ActionSpec)]
     assert len(keys) == len(set(keys))
 
 

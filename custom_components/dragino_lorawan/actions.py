@@ -92,7 +92,8 @@ def async_register_actions(
     actions = [
         (catalog.DEVICE_TYPE, action)
         for catalog in CATALOGS
-        for action in getattr(catalog, "ACTIONS", ())
+        for action in catalog.SPECS
+        if isinstance(action, ActionSpec)
     ]
     for device_type, action in actions:
 

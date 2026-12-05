@@ -156,6 +156,7 @@ type Spec[T: DraginoDevice] = (
     | ButtonSpec[T]
     | OutputSpec[T]
     | EventSpec[T]
+    | ActionSpec[T]
 )
 
 
