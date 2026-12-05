@@ -1,7 +1,7 @@
 """Typed model entities; commands never stand in for device readback."""
 
 from asyncio import timeout
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
 import math
@@ -27,6 +27,7 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.restore_state import ExtraStoredData, RestoreEntity
 from lorawan_connection import ConnectionUnavailable, DownlinkError
+import voluptuous as vol
 
 from dragino_lorawan import DraginoDevice
 
@@ -111,6 +112,39 @@ class EventSpec[T: DraginoDevice](EventEntityDescription):
     """Fire once for each newly reported occurrence."""
 
     occurred_at: Callable[[T], datetime | None]
+
+
+def strict_integer(minimum: int, maximum: int) -> Callable[[object], int]:
+    """Validate an action integer field, rejecting booleans."""
+
+    def validate(value: object) -> int:
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise vol.Invalid("Value must be an integer")
+        if not minimum <= value <= maximum:
+            raise vol.Invalid(f"Value must be between {minimum} and {maximum}")
+        return value
+
+    return validate
+
+
+def strict_boolean(value: object) -> bool:
+    """Validate an action boolean field."""
+    if not isinstance(value, bool):
+        raise vol.Invalid("Value must be a boolean")
+    return value
+
+
+@dataclass(frozen=True, kw_only=True)
+class ActionSpec[T: DraginoDevice]:
+    """A device action for commands whose values must be sent together.
+
+    The schema covers only the command fields; the target device is added
+    when the action is registered.
+    """
+
+    name: str
+    schema: dict[vol.Marker, Callable[[Any], Any]]
+    command: Callable[[T, Mapping[str, Any]], Awaitable[None]]
 
 
 type Spec[T: DraginoDevice] = (
