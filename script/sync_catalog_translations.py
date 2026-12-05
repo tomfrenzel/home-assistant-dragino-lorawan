@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT))
 
 from custom_components.dragino_lorawan.catalog import CATALOGS  # noqa: E402
 from custom_components.dragino_lorawan.model_entities import (  # noqa: E402
+    ActionSpec,
     BinarySpec,
     ButtonSpec,
     EventSpec,
@@ -47,6 +48,8 @@ def main() -> None:
         changed = False
         for catalog in CATALOGS:
             for spec in catalog.SPECS:
+                if isinstance(spec, ActionSpec):
+                    continue
                 platform = next(
                     name for kind, name in platforms if isinstance(spec, kind)
                 )
