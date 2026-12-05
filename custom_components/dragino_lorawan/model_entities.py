@@ -46,6 +46,26 @@ def observed_mode_in[T, M](
     return lambda device: (observed := mode(device)) is None or observed in modes
 
 
+def strict_integer(minimum: int, maximum: int) -> Callable[[object], int]:
+    """Validate an action integer field, rejecting booleans."""
+
+    def validate(value: object) -> int:
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise vol.Invalid("Value must be an integer")
+        if not minimum <= value <= maximum:
+            raise vol.Invalid(f"Value must be between {minimum} and {maximum}")
+        return value
+
+    return validate
+
+
+def strict_boolean(value: object) -> bool:
+    """Validate an action boolean field."""
+    if not isinstance(value, bool):
+        raise vol.Invalid("Value must be a boolean")
+    return value
+
+
 @dataclass(frozen=True, kw_only=True)
 class SensorSpec[T: DraginoDevice](SensorEntityDescription):
     """A typed reported measurement or diagnostic."""
@@ -112,26 +132,6 @@ class EventSpec[T: DraginoDevice](EventEntityDescription):
     """Fire once for each newly reported occurrence."""
 
     occurred_at: Callable[[T], datetime | None]
-
-
-def strict_integer(minimum: int, maximum: int) -> Callable[[object], int]:
-    """Validate an action integer field, rejecting booleans."""
-
-    def validate(value: object) -> int:
-        if isinstance(value, bool) or not isinstance(value, int):
-            raise vol.Invalid("Value must be an integer")
-        if not minimum <= value <= maximum:
-            raise vol.Invalid(f"Value must be between {minimum} and {maximum}")
-        return value
-
-    return validate
-
-
-def strict_boolean(value: object) -> bool:
-    """Validate an action boolean field."""
-    if not isinstance(value, bool):
-        raise vol.Invalid("Value must be a boolean")
-    return value
 
 
 @dataclass(frozen=True, kw_only=True)
