@@ -10,10 +10,12 @@ from homeassistant.const import (
     UnitOfElectricPotential,
     UnitOfTime,
 )
+import voluptuous as vol
 
 from dragino_lorawan import LT22222L
 
 from ..model_entities import (
+    ActionSpec,
     BinarySpec,
     ButtonSpec,
     NumberSpec,
@@ -22,6 +24,8 @@ from ..model_entities import (
     SensorSpec,
     SwitchSpec,
     observed_mode_in,
+    strict_boolean,
+    strict_integer,
 )
 
 DEVICE_TYPE = LT22222L
@@ -429,5 +433,67 @@ SPECS = (
         entity_category=EntityCategory.CONFIG,
         command=lambda d: d.async_clear_counts(),
         supported=lambda d: d.mode in (2, 3, 4, 5),
+    ),
+)
+
+
+def _input_edge(value: object) -> int:
+    """Translate the action selector's named edge into the library enum."""
+    if isinstance(value, str):
+        try:
+            return {"falling": 0, "rising": 1, "both": 2}[value]
+        except KeyError as err:
+            raise vol.Invalid("Edge must be falling, rising, or both") from err
+    return strict_integer(0, 2)(value)
+
+
+ACTIONS = (
+    ActionSpec[LT22222L](
+        name="lt22222l_set_input_trigger",
+        schema={
+            vol.Required("channel"): vol.All(strict_integer(1, 2), vol.In((1, 2))),
+            vol.Required("edge"): _input_edge,
+            vol.Required("duration_milliseconds"): strict_integer(0, 0xFFFF),
+        },
+        command=lambda d, data: d.async_set_input_trigger(
+            data["channel"], data["edge"], data["duration_milliseconds"]
+        ),
+    ),
+    ActionSpec[LT22222L](
+        name="lt22222l_set_analog_trigger_limits",
+        schema={
+            vol.Required("current"): strict_boolean,
+            vol.Required("low1"): strict_integer(0, 0xFFFF),
+            vol.Required("high1"): strict_integer(0, 0xFFFF),
+            vol.Required("low2"): strict_integer(0, 0xFFFF),
+            vol.Required("high2"): strict_integer(0, 0xFFFF),
+        },
+        command=lambda d, data: d.async_set_analog_trigger_limits(
+            data["current"], data["low1"], data["high1"], data["low2"], data["high2"]
+        ),
+    ),
+    ActionSpec[LT22222L](
+        name="lt22222l_set_digital_output_timed",
+        schema={
+            vol.Required("channel"): vol.All(strict_integer(1, 2), vol.In((1, 2))),
+            vol.Required("on"): strict_boolean,
+            vol.Required("revert"): strict_boolean,
+            vol.Required("milliseconds"): strict_integer(0, 0xFFFFFFFF),
+        },
+        command=lambda d, data: d.async_set_digital_output_timed(
+            data["channel"], data["on"], data["revert"], data["milliseconds"]
+        ),
+    ),
+    ActionSpec[LT22222L](
+        name="lt22222l_set_relays_timed",
+        schema={
+            vol.Required("relay1"): strict_boolean,
+            vol.Required("relay2"): strict_boolean,
+            vol.Required("revert"): strict_boolean,
+            vol.Required("milliseconds"): strict_integer(0, 0xFFFFFFFF),
+        },
+        command=lambda d, data: d.async_set_relays_timed(
+            data["relay1"], data["relay2"], data["revert"], data["milliseconds"]
+        ),
     ),
 )
