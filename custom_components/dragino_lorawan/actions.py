@@ -1,8 +1,7 @@
-"""Multi-value device actions for commands that must be set atomically."""
+"""Register the device actions defined by the model catalogs."""
 
 from asyncio import timeout
-from collections.abc import Awaitable, Callable, Mapping
-from dataclasses import dataclass
+from collections.abc import Callable
 from typing import Any
 
 from homeassistant.components.lorawan import DeviceManager, device_identifier
@@ -12,40 +11,12 @@ from homeassistant.helpers import device_registry as dr
 from lorawan_connection import ConnectionUnavailable, DownlinkError
 import voluptuous as vol
 
-from dragino_lorawan import CPL03LB, LT22222L, DraginoDevice
+from dragino_lorawan import LT22222L, DraginoDevice
 
 from .const import DOMAIN
 from .coordinator import DraginoCoordinator
-
-
-def _integer(minimum: int, maximum: int) -> Callable[[object], int]:
-    """Validate a strict integer service field, rejecting booleans."""
-
-    def validate(value: object) -> int:
-        if isinstance(value, bool) or not isinstance(value, int):
-            raise vol.Invalid("Value must be an integer")
-        if not minimum <= value <= maximum:
-            raise vol.Invalid(f"Value must be between {minimum} and {maximum}")
-        return value
-
-    return validate
-
-
-def _boolean(value: object) -> bool:
-    """Validate a strict boolean service field."""
-    if not isinstance(value, bool):
-        raise vol.Invalid("Value must be a boolean")
-    return value
-
-
-def _input_edge(value: object) -> int:
-    """Translate the action selector's named edge into the library enum."""
-    if isinstance(value, str):
-        try:
-            return {"falling": 0, "rising": 1, "both": 2}[value]
-        except KeyError as err:
-            raise vol.Invalid("Edge must be falling, rising, or both") from err
-    return _integer(0, 2)(value)
+from .model_entities import ActionSpec, strict_boolean, strict_integer
+from .models import CATALOGS
 
 
 def _device_id(value: object) -> str:
@@ -59,16 +30,6 @@ def _device_id(value: object) -> str:
     ):
         return value[0]
     raise vol.Invalid("Select exactly one Dragino device")
-
-
-@dataclass(frozen=True)
-class DeviceAction[T: DraginoDevice]:
-    """A device-targeted action with an explicit, typed command."""
-
-    name: str
-    device_type: type[T]
-    schema: vol.Schema
-    command: Callable[[T, Mapping[str, Any]], Awaitable[None]]
 
 
 def _device_for_action[T: DraginoDevice](
@@ -100,11 +61,12 @@ async def _async_run_action[T: DraginoDevice](
     manager: DeviceManager[DraginoDevice, DraginoCoordinator],
     config_entry_id: str,
     call: ServiceCall,
-    action: DeviceAction[T],
+    device_type: type[T],
+    action: ActionSpec[T],
 ) -> None:
     """Run a validated action with the same bounded queue/error behavior as entities."""
     device = _device_for_action(
-        hass, manager, config_entry_id, call.data["device_id"], action.device_type
+        hass, manager, config_entry_id, call.data["device_id"], device_type
     )
     try:
         async with timeout(30):
@@ -121,111 +83,62 @@ async def _async_run_action[T: DraginoDevice](
         raise ServiceValidationError(str(err)) from err
 
 
-_DEVICE_ID = vol.Required("device_id")
+def _input_edge(value: object) -> int:
+    """Translate the action selector's named edge into the library enum."""
+    if isinstance(value, str):
+        try:
+            return {"falling": 0, "rising": 1, "both": 2}[value]
+        except KeyError as err:
+            raise vol.Invalid("Edge must be falling, rising, or both") from err
+    return strict_integer(0, 2)(value)
 
-_CPL03LB_ACTIONS = (
-    DeviceAction(
-        name="cpl03lb_set_mod2_trigger",
-        device_type=CPL03LB,
-        schema=vol.Schema(
-            {
-                _DEVICE_ID: _device_id,
-                vol.Required("channel"): vol.All(_integer(1, 3), vol.In((1, 2, 3))),
-                vol.Required("rising"): _boolean,
-                vol.Required("delay_milliseconds"): _integer(0, 0xFFFF),
-            }
-        ),
-        command=lambda device, data: device.async_set_mod2_trigger(
-            data["channel"], data["rising"], data["delay_milliseconds"]
-        ),
-    ),
-    DeviceAction(
-        name="cpl03lb_set_report_on_change",
-        device_type=CPL03LB,
-        schema=vol.Schema(
-            {
-                _DEVICE_ID: _device_id,
-                vol.Required("enabled"): _boolean,
-                vol.Required("pa8_threshold"): _integer(0, 0xFFFF),
-                vol.Required("pa4_threshold"): _integer(0, 0xFFFF),
-                vol.Required("pb15_threshold"): _integer(0, 0xFFFF),
-            }
-        ),
-        command=lambda device, data: device.async_set_report_on_change(
-            data["enabled"],
-            data["pa8_threshold"],
-            data["pa4_threshold"],
-            data["pb15_threshold"],
-        ),
-    ),
-)
 
 _LT22222L_ACTIONS = (
-    DeviceAction(
+    ActionSpec[LT22222L](
         name="lt22222l_set_input_trigger",
-        device_type=LT22222L,
-        schema=vol.Schema(
-            {
-                _DEVICE_ID: _device_id,
-                vol.Required("channel"): vol.All(_integer(1, 2), vol.In((1, 2))),
-                vol.Required("edge"): _input_edge,
-                vol.Required("duration_milliseconds"): _integer(0, 0xFFFF),
-            }
-        ),
-        command=lambda device, data: device.async_set_input_trigger(
+        schema={
+            vol.Required("channel"): vol.All(strict_integer(1, 2), vol.In((1, 2))),
+            vol.Required("edge"): _input_edge,
+            vol.Required("duration_milliseconds"): strict_integer(0, 0xFFFF),
+        },
+        command=lambda d, data: d.async_set_input_trigger(
             data["channel"], data["edge"], data["duration_milliseconds"]
         ),
     ),
-    DeviceAction(
+    ActionSpec[LT22222L](
         name="lt22222l_set_analog_trigger_limits",
-        device_type=LT22222L,
-        schema=vol.Schema(
-            {
-                _DEVICE_ID: _device_id,
-                vol.Required("current"): _boolean,
-                vol.Required("low1"): _integer(0, 0xFFFF),
-                vol.Required("high1"): _integer(0, 0xFFFF),
-                vol.Required("low2"): _integer(0, 0xFFFF),
-                vol.Required("high2"): _integer(0, 0xFFFF),
-            }
-        ),
-        command=lambda device, data: device.async_set_analog_trigger_limits(
-            data["current"],
-            data["low1"],
-            data["high1"],
-            data["low2"],
-            data["high2"],
+        schema={
+            vol.Required("current"): strict_boolean,
+            vol.Required("low1"): strict_integer(0, 0xFFFF),
+            vol.Required("high1"): strict_integer(0, 0xFFFF),
+            vol.Required("low2"): strict_integer(0, 0xFFFF),
+            vol.Required("high2"): strict_integer(0, 0xFFFF),
+        },
+        command=lambda d, data: d.async_set_analog_trigger_limits(
+            data["current"], data["low1"], data["high1"], data["low2"], data["high2"]
         ),
     ),
-    DeviceAction(
+    ActionSpec[LT22222L](
         name="lt22222l_set_digital_output_timed",
-        device_type=LT22222L,
-        schema=vol.Schema(
-            {
-                _DEVICE_ID: _device_id,
-                vol.Required("channel"): vol.All(_integer(1, 2), vol.In((1, 2))),
-                vol.Required("on"): _boolean,
-                vol.Required("revert"): _boolean,
-                vol.Required("milliseconds"): _integer(0, 0xFFFFFFFF),
-            }
-        ),
-        command=lambda device, data: device.async_set_digital_output_timed(
+        schema={
+            vol.Required("channel"): vol.All(strict_integer(1, 2), vol.In((1, 2))),
+            vol.Required("on"): strict_boolean,
+            vol.Required("revert"): strict_boolean,
+            vol.Required("milliseconds"): strict_integer(0, 0xFFFFFFFF),
+        },
+        command=lambda d, data: d.async_set_digital_output_timed(
             data["channel"], data["on"], data["revert"], data["milliseconds"]
         ),
     ),
-    DeviceAction(
+    ActionSpec[LT22222L](
         name="lt22222l_set_relays_timed",
-        device_type=LT22222L,
-        schema=vol.Schema(
-            {
-                _DEVICE_ID: _device_id,
-                vol.Required("relay1"): _boolean,
-                vol.Required("relay2"): _boolean,
-                vol.Required("revert"): _boolean,
-                vol.Required("milliseconds"): _integer(0, 0xFFFFFFFF),
-            }
-        ),
-        command=lambda device, data: device.async_set_relays_timed(
+        schema={
+            vol.Required("relay1"): strict_boolean,
+            vol.Required("relay2"): strict_boolean,
+            vol.Required("revert"): strict_boolean,
+            vol.Required("milliseconds"): strict_integer(0, 0xFFFFFFFF),
+        },
+        command=lambda d, data: d.async_set_relays_timed(
             data["relay1"], data["relay2"], data["revert"], data["milliseconds"]
         ),
     ),
@@ -237,21 +150,33 @@ def async_register_actions(
     manager: DeviceManager[DraginoDevice, DraginoCoordinator],
     config_entry_id: str,
 ) -> Callable[[], None]:
-    """Register model-specific actions and return their unload callback."""
-    actions = (*_CPL03LB_ACTIONS, *_LT22222L_ACTIONS)
-    for action in actions:
+    """Register model-defined actions and return their unload callback."""
+    actions = [
+        (catalog.DEVICE_TYPE, action)
+        for catalog in CATALOGS
+        for action in getattr(catalog, "ACTIONS", ())
+    ] + [(LT22222L, action) for action in _LT22222L_ACTIONS]
+    for device_type, action in actions:
 
         async def handle(
-            call: ServiceCall, *, registered_action: DeviceAction[Any] = action
+            call: ServiceCall,
+            *,
+            device_type: type[DraginoDevice] = device_type,
+            action: ActionSpec[Any] = action,
         ) -> None:
             await _async_run_action(
-                hass, manager, config_entry_id, call, registered_action
+                hass, manager, config_entry_id, call, device_type, action
             )
 
-        hass.services.async_register(DOMAIN, action.name, handle, schema=action.schema)
+        hass.services.async_register(
+            DOMAIN,
+            action.name,
+            handle,
+            schema=vol.Schema({vol.Required("device_id"): _device_id, **action.schema}),
+        )
 
     def unregister() -> None:
-        for action in actions:
+        for _, action in actions:
             hass.services.async_remove(DOMAIN, action.name)
 
     return unregister

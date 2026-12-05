@@ -5,10 +5,12 @@ from collections.abc import Callable
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import EntityCategory, UnitOfElectricPotential, UnitOfTime
+import voluptuous as vol
 
 from dragino_lorawan import CPL03LB
 
 from ..model_entities import (
+    ActionSpec,
     BinarySpec,
     ButtonSpec,
     NumberSpec,
@@ -16,6 +18,8 @@ from ..model_entities import (
     SensorSpec,
     SwitchSpec,
     observed_mode_in,
+    strict_boolean,
+    strict_integer,
 )
 
 DEVICE_TYPE = CPL03LB
@@ -544,5 +548,34 @@ SPECS = (
         command=lambda d: d.async_clear_counts(),
         supported=lambda d: d.work_mode in ("cpl01", "cpl03"),
         entity_category=EntityCategory.CONFIG,
+    ),
+)
+
+ACTIONS = (
+    ActionSpec[CPL03LB](
+        name="cpl03lb_set_mod2_trigger",
+        schema={
+            vol.Required("channel"): vol.All(strict_integer(1, 3), vol.In((1, 2, 3))),
+            vol.Required("rising"): strict_boolean,
+            vol.Required("delay_milliseconds"): strict_integer(0, 0xFFFF),
+        },
+        command=lambda d, data: d.async_set_mod2_trigger(
+            data["channel"], data["rising"], data["delay_milliseconds"]
+        ),
+    ),
+    ActionSpec[CPL03LB](
+        name="cpl03lb_set_report_on_change",
+        schema={
+            vol.Required("enabled"): strict_boolean,
+            vol.Required("pa8_threshold"): strict_integer(0, 0xFFFF),
+            vol.Required("pa4_threshold"): strict_integer(0, 0xFFFF),
+            vol.Required("pb15_threshold"): strict_integer(0, 0xFFFF),
+        },
+        command=lambda d, data: d.async_set_report_on_change(
+            data["enabled"],
+            data["pa8_threshold"],
+            data["pa4_threshold"],
+            data["pb15_threshold"],
+        ),
     ),
 )
