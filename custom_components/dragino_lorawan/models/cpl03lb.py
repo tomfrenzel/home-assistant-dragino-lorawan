@@ -549,9 +549,6 @@ SPECS = (
         supported=lambda d: d.work_mode in ("cpl01", "cpl03"),
         entity_category=EntityCategory.CONFIG,
     ),
-)
-
-ACTIONS = (
     ActionSpec[CPL03LB](
         name="cpl03lb_set_mod2_trigger",
         schema={
