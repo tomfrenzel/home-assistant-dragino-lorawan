@@ -30,6 +30,11 @@ device-specific entities, defaults, ranges and limitations in the matching
 [device guide](../docs/devices); keep the [README](../README.md) to setup and shared
 behavior.
 
+To add a device, follow the
+[`dragino-ha-device-support`](../.agents/skills/dragino-ha-device-support/SKILL.md)
+agent skill. The model must already be supported by a published `dragino-lorawan`
+release; library changes use that repository's `dragino-device-support` skill.
+
 Add missing English entity names with
 `uv run python script/sync_catalog_translations.py`. It fills missing entries in
 `strings.json` and all translation files without overwriting existing translations;
