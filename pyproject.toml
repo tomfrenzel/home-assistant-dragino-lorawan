@@ -5,7 +5,7 @@ requires-python = ">=3.14.2"
 dependencies = []
 
 [dependency-groups]
-dev = ["homeassistant>=2026.11.0", "pytest-home-assistant", "lorawan-connection==1.4.0", "dragino-lorawan==0.3.0", "pytest-cov", "ruff", "hassil", "ha-ffmpeg"]
+dev = ["homeassistant>=2026.11.0", "pytest-homeassistant", "lorawan-connection==1.4.0", "dragino-lorawan==0.3.0", "pytest-cov", "ruff", "hassil", "ha-ffmpeg"]
 
 [tool.uv]
 package = false
@@ -30,5 +30,5 @@ known-first-party = ["custom_components"]
 combine-as-imports = true
 
 [tool.uv.sources]
-homeassistant = { git = "https://github.com/home-assistant/core", rev = "8e864cd3f180dbbe7fba8fcf29138cb0d3b0b988" }
-pytest-home-assistant = { git = "https://github.com/home-assistant/core", rev = "8e864cd3f180dbbe7fba8fcf29138cb0d3b0b988", subdirectory = "packages/pytest-home-assistant" }
+homeassistant = { git = "https://github.com/home-assistant/core", tag = "2026.12.3" }
+pytest-homeassistant = { git = "https://github.com/home-assistant/core", tag = "2026.12.3", subdirectory = "packages/pytest-homeassistant" }
