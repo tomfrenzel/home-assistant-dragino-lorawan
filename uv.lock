@@ -936,14 +936,14 @@ wheels = [
 
 [[package]]
 name = "dragino-lorawan"
-version = "0.3.1"
+version = "0.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "lorawan-connection" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/85/12/0f166063e0e22afee5368f013993711cb965094dba0ce5e50a0de7c9e24d/dragino_lorawan-0.3.1.tar.gz", hash = "sha256:e1a0c049abfd8e8d42ed9fc4a3acd7dd7597a7b9977f42e7ff792586a4edbf00", size = 55551, upload-time = "2026-12-22T12:34:26.619Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/33/fe/fe4e196a217de2c4461e90c4cb7998df6a935d01542738a520792de5ee09/dragino_lorawan-0.4.0.tar.gz", hash = "sha256:d9299fd28a278fc52c08ec4b0dd59e61ef1b6d5df30ed53448cc1be686b4d641", size = 57899, upload-time = "2026-12-24T15:41:07.544Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/00/6c/996af78ec9bce66da18aef21aa13946062b2f7afe31a14689df64bde4a46/dragino_lorawan-0.3.1-py3-none-any.whl", hash = "sha256:68ec286fff553d021ac2faae9fdcd38aad55d9a373b7da975c7f3aa97548d135", size = 47983, upload-time = "2026-12-22T12:34:25.434Z" },
+    { url = "https://files.pythonhosted.org/packages/4d/3a/b2d71864644a376f518df2700d938ccee22f332a86294d63b2f940f37294/dragino_lorawan-0.4.0-py3-none-any.whl", hash = "sha256:ff587afa84253dfa0aeae2205ade59450a0f5288d0b6955bda47b30f4fe398df", size = 50967, upload-time = "2026-12-24T15:41:06.505Z" },
 ]
 
 [[package]]
@@ -1228,7 +1228,7 @@ dev = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "dragino-lorawan", specifier = "==0.3.1" },
+    { name = "dragino-lorawan", specifier = "==0.4.0" },
     { name = "ha-ffmpeg" },
     { name = "hassil" },
     { name = "homeassistant", specifier = "==2026.12.3" },
