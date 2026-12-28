@@ -14,8 +14,9 @@ Requires **Home Assistant 2026.11 or newer** and a configured LoRaWAN connection
 Use the button above to open this repository in the Marketplace, install it and
 restart Home Assistant.
 
-To install manually, copy `custom_components/dragino_lorawan` into your
-`config/custom_components` directory and restart.
+To install manually, download `dragino_lorawan.zip` from the
+[latest release](https://github.com/tomfrenzel/home-assistant-dragino-lorawan/releases/latest),
+extract it into `config/custom_components/dragino_lorawan` and restart.
 <!-- ha-marketplace:exclude-end -->
 
 ## Setup
