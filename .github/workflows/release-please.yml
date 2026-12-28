@@ -51,8 +51,11 @@ jobs:
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: dragino_lorawan.zip
-      - name: Upload the ZIP file to the release
+      # Releases are immutable once published, so attach the ZIP to the draft first.
+      - name: Upload the ZIP file and publish the release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
-        run: gh release upload "$TAG_NAME" dragino_lorawan.zip --clobber --repo "$GITHUB_REPOSITORY"
+        run: |
+          gh release upload "$TAG_NAME" dragino_lorawan.zip --clobber --repo "$GITHUB_REPOSITORY"
+          gh release edit "$TAG_NAME" --draft=false --repo "$GITHUB_REPOSITORY"
