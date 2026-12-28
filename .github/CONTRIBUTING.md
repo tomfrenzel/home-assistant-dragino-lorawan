@@ -22,7 +22,9 @@ uv run ruff format --check .
 
 Runtime requirements in the integration manifest must match the development
 dependency pins in `pyproject.toml`. When changing the library pin, use a published
-release and regenerate `uv.lock` with `uv lock`.
+release, update the corresponding pin in `manifest.json`, and regenerate `uv.lock`
+with `uv lock`. The [manifest sync workflow](workflows/dependabot-manifest-sync.yml)
+updates the `dragino-lorawan` manifest pin on Dependabot PRs.
 
 Device catalogs live in `custom_components/dragino_lorawan/models`. They map typed
 library getters and commands to entities and do not decode payloads. Document

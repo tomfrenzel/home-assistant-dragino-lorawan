@@ -1,0 +1,56 @@
+name: Dependabot manifest sync
+
+on:
+  pull_request_target:
+    branches: [main]
+    paths: [pyproject.toml]
+
+permissions: {}
+
+jobs:
+  sync:
+    if: >-
+      github.actor == 'dependabot[bot]' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Fetch Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.metadata.outputs.dependency-names == 'dragino-lorawan'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Update the manifest
+        if: steps.metadata.outputs.dependency-names == 'dragino-lorawan'
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PREVIOUS_VERSION: ${{ steps.metadata.outputs.previous-version }}
+          NEW_VERSION: ${{ steps.metadata.outputs.new-version }}
+        run: |
+          version_pattern='^[0-9][a-zA-Z0-9.+!_-]*$'
+          if ! [[ "$PREVIOUS_VERSION" =~ $version_pattern && "$NEW_VERSION" =~ $version_pattern ]]; then
+            echo "::error::Expected valid dragino-lorawan versions from Dependabot"
+            exit 1
+          fi
+
+          manifest=custom_components/dragino_lorawan/manifest.json
+          sed -i "s/\"dragino-lorawan==${PREVIOUS_VERSION//./[.]}\"/\"dragino-lorawan==$NEW_VERSION\"/" "$manifest"
+          if ! grep -Fq "\"dragino-lorawan==$NEW_VERSION\"" "$manifest"; then
+            echo "::error::Could not update the dragino-lorawan manifest pin"
+            exit 1
+          fi
+          git add -- "$manifest"
+          if git diff --cached --quiet; then
+            echo "No manifest update needed"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(deps): sync dragino-lorawan manifest pin to $NEW_VERSION"
+          git push origin "HEAD:refs/heads/$HEAD_REF"
